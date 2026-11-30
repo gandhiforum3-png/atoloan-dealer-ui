@@ -1,4 +1,5 @@
 import './Header.css'
+import Icon from './Icon'
 
 function Header({ user, onLogout }) {
   const initials = user.name
@@ -20,7 +21,7 @@ function Header({ user, onLogout }) {
           </div>
         </div>
         <button type="button" className="icon-button" aria-label="Log out" onClick={onLogout}>
-          <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <Icon name="log-out" />
         </button>
       </div>
     </header>

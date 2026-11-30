@@ -4,6 +4,7 @@ import ApplicationsTable from '../components/ApplicationsTable'
 import LoadMore from '../components/LoadMore'
 import usePagedApplications from '../hooks/usePagedApplications'
 import './Applications.css'
+import Icon from '../components/Icon'
 
 function Applications() {
   const fetchPage = useCallback((page) => getMyApplications(page), [])
@@ -24,7 +25,7 @@ function Applications() {
         ) : status === 'error' ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
             </span>
             <h3>Couldn&apos;t load applications</h3>
             <p>{error}</p>
@@ -32,7 +33,7 @@ function Applications() {
         ) : applications.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-file-lines" aria-hidden="true"></i>
+              <Icon name="file" />
             </span>
             <h3>No Applications Yet</h3>
             <p>Applications submitted from the Soft Pull tab will show up here.</p>

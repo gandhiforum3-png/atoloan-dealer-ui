@@ -107,8 +107,3 @@
 .customer-actions {
   flex-wrap: wrap;
 }
-.field-error {
-  color: var(--color-danger-text);
-  font-size: 13px;
-  margin: -8px 0 12px;
-}

@@ -29,8 +29,8 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--cta);
+  color: var(--on-cta);
   font-size: 18px;
   margin-bottom: 16px;
 }
@@ -45,7 +45,7 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
-  color: #b7bcd6;
+  color: var(--band-ink);
 }
 
 .recent-applications {
@@ -136,8 +136,8 @@
   color: var(--color-text);
 }
 
-.admin-callout > i {
-  font-size: 18px;
+.admin-callout > .icon {
+  --icon-size: 20px;
 }
 
 @media (max-width: 720px) {

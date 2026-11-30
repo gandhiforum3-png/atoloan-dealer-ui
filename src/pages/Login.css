@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #d9dee6;
+  background: var(--bg);
   padding: 40px 24px;
 }
 
@@ -20,7 +20,7 @@
 
 .login-hero {
   flex: 0 0 44%;
-  background: linear-gradient(165deg, var(--color-navy-950) 10%, var(--color-primary) 130%);
+  background: var(--nav);
   color: #ffffff;
   padding: 48px;
   display: flex;
@@ -38,7 +38,7 @@
 
 .login-hero-copy p {
   margin: 0;
-  color: #d6d9f5;
+  color: var(--band-ink);
   font-size: 15px;
   line-height: 1.6;
   max-width: 34ch;
@@ -75,8 +75,9 @@
 .login-error {
   margin: -6px 0 18px;
   padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-input);
   background: var(--color-danger-bg);
+  border: 1px solid var(--error-line);
   color: var(--color-danger-text);
   font-size: 13px;
   font-weight: 600;

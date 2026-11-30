@@ -1,7 +1,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(21, 33, 45, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -8,24 +8,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  font-size: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 17px;
   flex-shrink: 0;
 }
 
 .brand-mark-name {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 900;
   color: #ffffff;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.5px;
 }
 
-/* sidebar variant: purple icon box on the dark navy sidebar */
+/* sidebar variant: green Atoloans tile on the navy sidebar */
 .brand-mark--sidebar .brand-mark-icon {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: #ffffff;
+  background: var(--cta);
+  color: var(--on-cta);
 }
 
 .brand-mark--sidebar .brand-mark-name {
@@ -34,8 +34,8 @@
   white-space: nowrap;
 }
 
-/* login variant: white icon box on the gradient hero panel */
+/* login variant: same green tile on the navy hero panel */
 .brand-mark--login .brand-mark-icon {
-  background: #ffffff;
-  color: var(--color-navy-950);
+  background: var(--cta);
+  color: var(--on-cta);
 }

@@ -87,7 +87,7 @@ function ChangePassword() {
                   {error}
                 </p>
               )}
-              <button type="submit" className="btn btn-dark btn-block" disabled={submitting}>
+              <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
                 {submitting ? 'Saving…' : 'Save Password'}
               </button>
             </form>

@@ -26,18 +26,17 @@
   align-items: center;
   gap: 12px;
   padding: 11px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-input);
   color: var(--color-text-on-dark-muted);
   text-decoration: none;
-  font-size: 14.5px;
-  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.sidebar-link i {
-  width: 18px;
-  text-align: center;
-  font-size: 15px;
+.sidebar-link .icon {
+  --icon-size: 18px;
 }
 
 .sidebar-link:hover {
@@ -50,15 +49,20 @@
 }
 
 .sidebar-link--active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(59, 168, 75, 0.18);
   color: #ffffff;
+}
+
+.sidebar-link--active .icon {
+  color: var(--accent);
 }
 
 .sidebar-section-label {
   margin: 20px 14px 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 0.96px;
   text-transform: uppercase;
   color: var(--color-text-on-dark-muted);
   opacity: 0.7;

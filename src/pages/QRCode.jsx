@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMyQrCode, generateQrCode, updateQrCodeLabel } from '../api/qrCodes'
 import { ApiError } from '../api/client'
 import './QRCode.css'
+import Icon from '../components/Icon'
 
 function friendlyError(err) {
   return err instanceof ApiError ? err.message : 'Unable to reach the server. Is the backend running?'
@@ -128,7 +129,7 @@ function QRCode() {
               <div className="qr-code-actions">
                 {!record ? (
                   <button type="button" className="btn btn-primary btn-block" onClick={handleGenerate} disabled={busy}>
-                    <i className="fa-solid fa-qrcode" aria-hidden="true"></i>
+                    <Icon name="qr-code" />
                     {actionState === 'generating' ? 'Generating…' : 'Generate QR Code'}
                   </button>
                 ) : (
@@ -139,7 +140,7 @@ function QRCode() {
                       onClick={handleUpdateLabel}
                       disabled={busy}
                     >
-                      <i className="fa-solid fa-pen" aria-hidden="true"></i>
+                      <Icon name="pencil" />
                       {actionState === 'updating' ? 'Updating…' : 'Update QR Code'}
                     </button>
                     <button
@@ -148,7 +149,7 @@ function QRCode() {
                       onClick={handleGenerateNew}
                       disabled={busy}
                     >
-                      <i className="fa-solid fa-rotate" aria-hidden="true"></i>
+                      <Icon name="refresh" />
                       {actionState === 'regenerating' ? 'Generating…' : 'Generate New Code'}
                     </button>
                     <p className="qr-code-warning">
@@ -187,14 +188,14 @@ function QRCode() {
                 download={`${record.dealer_id}-qr-code.png`}
                 className="btn btn-dark btn-block"
               >
-                <i className="fa-solid fa-download" aria-hidden="true"></i>
+                <Icon name="download" />
                 Download PNG
               </a>
             </>
           ) : (
             <div className="empty-state">
               <span className="empty-state-icon">
-                <i className="fa-solid fa-qrcode" aria-hidden="true"></i>
+                <Icon name="qr-code" />
               </span>
               <h3>No QR Code Yet</h3>
               <p>Generate a code to preview and download it here.</p>

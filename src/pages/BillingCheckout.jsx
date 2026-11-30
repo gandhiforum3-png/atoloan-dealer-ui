@@ -12,6 +12,7 @@ import {
 import { ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
 import './BillingCheckout.css'
+import Icon from '../components/Icon'
 
 const MODE_TITLES = {
   subscription: 'Set up billing',
@@ -178,7 +179,7 @@ function BillingCheckout() {
     return (
       <div className="card empty-state" style={{ padding: 40 }}>
         <span className="empty-state-icon">
-          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <Icon name="alert-triangle" />
         </span>
         <h3>Couldn&apos;t load billing</h3>
         <p>{loadError}</p>
@@ -230,7 +231,7 @@ function BillingCheckout() {
                     <ul className="checkout-plan-features">
                       {plan.features.map((feature) => (
                         <li key={feature}>
-                          <i className="fa-solid fa-check" aria-hidden="true"></i>
+                          <Icon name="check" />
                           {feature}
                         </li>
                       ))}
@@ -371,7 +372,7 @@ function BillingCheckout() {
               </label>
 
               <p className="checkout-trust-row">
-                <i className="fa-solid fa-lock" aria-hidden="true"></i>
+                <Icon name="lock" />
                 256-bit encrypted · processed by Stripe · PCI DSS compliant
               </p>
 
@@ -454,7 +455,7 @@ function BillingCheckout() {
 
           {selectedCard && (
             <div className="checkout-pm-row">
-              <i className="fa-solid fa-credit-card" aria-hidden="true"></i>
+              <Icon name="credit-card" />
               <span>
                 {selectedCard.brand.charAt(0).toUpperCase() + selectedCard.brand.slice(1)} •••• {selectedCard.last4}
               </span>
@@ -491,7 +492,7 @@ function BillingCheckout() {
       {step === 'success' && (
         <div className="checkout-success">
           <div className="checkout-check-circle">
-            <i className="fa-solid fa-check" aria-hidden="true"></i>
+            <Icon name="check" />
           </div>
           <h2>You&apos;re all set</h2>
 

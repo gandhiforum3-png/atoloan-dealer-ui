@@ -4,7 +4,9 @@ import { VEHICLE_TYPES } from '../data/vehicleTypes'
 import { submitSoftPull } from '../api/softPull'
 import { ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
+import useZipLookup from '../hooks/useZipLookup'
 import './SoftPull.css'
+import Icon from '../components/Icon'
 
 const EMPTY_FORM = {
   firstName: '',
@@ -22,6 +24,7 @@ const EMPTY_FORM = {
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 const isValidPhone = (phone) => phone.replace(/\D/g, '').length >= 10
+const digitsOnly = (value) => value.replace(/\D/g, '')
 
 function friendlyError(err) {
   return err instanceof ApiError ? err.message : 'Unable to reach the server. Is the backend running?'
@@ -62,9 +65,38 @@ function SoftPull() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
 
+  // ZIP first: a full ZIP looks up city and state (only the newest lookup applies).
+  // `fromZip` remembers what the lookup filled in, to label those fields.
+  const zipLookup = useZipLookup()
+  const [fromZip, setFromZip] = useState({ city: '', state: '' })
+
   const updateField = (field) => (event) => {
     setForm((prev) => ({ ...prev, [field]: event.target.value }))
   }
+
+  const lookUpZip = async (zip) => {
+    const place = await zipLookup.lookUp(zip)
+    if (!place || place.invalid) return
+    // A code missing from the list (e.g. a territory) is left for the dealer to pick
+    const state = US_STATES.includes(place.state) ? place.state : ''
+    setFromZip({ city: place.city, state })
+    setForm((prev) => ({ ...prev, city: place.city || prev.city, state: state || prev.state }))
+  }
+
+  const handleZipChange = (event) => {
+    const zip = digitsOnly(event.target.value).slice(0, 5)
+    setForm((prev) => ({ ...prev, zip }))
+    if (zip.length === 5) {
+      lookUpZip(zip)
+    } else {
+      zipLookup.reset() // drop any lookup still in flight
+    }
+  }
+
+  const zipInvalid = zipLookup.status === 'invalid'
+  const zipChecking = zipLookup.status === 'checking'
+  const cityFromZip = Boolean(fromZip.city) && form.city === fromZip.city
+  const stateFromZip = Boolean(fromZip.state) && form.state === fromZip.state
 
   const canSubmit =
     consent &&
@@ -75,7 +107,9 @@ function SoftPull() {
     form.street &&
     form.city &&
     form.state &&
-    form.zip &&
+    /^\d{5}$/.test(form.zip) &&
+    !zipInvalid &&
+    !zipChecking &&
     form.vehicleType
 
   const handleSubmit = async (event) => {
@@ -178,7 +212,35 @@ function SoftPull() {
           />
         </div>
 
+        {/* ZIP first: city and state are filled in from it */}
         <div className="soft-pull-grid soft-pull-grid--3">
+          <div>
+            <label className="field-label" htmlFor="zip">
+              ZIP Code
+            </label>
+            <input
+              id="zip"
+              className="field-input"
+              placeholder="e.g. 90025"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={5}
+              value={form.zip}
+              onChange={handleZipChange}
+              aria-invalid={zipInvalid ? 'true' : undefined}
+              aria-describedby={zipInvalid || zipChecking ? 'zip-message' : undefined}
+            />
+            {zipInvalid && (
+              <p id="zip-message" className="field-error" role="alert">
+                Enter a valid 5-digit ZIP code.
+              </p>
+            )}
+            {zipChecking && (
+              <p id="zip-message" className="field-helper">
+                Checking…
+              </p>
+            )}
+          </div>
           <div>
             <label className="field-label" htmlFor="city">
               City
@@ -186,15 +248,29 @@ function SoftPull() {
             <input
               id="city"
               className="field-input"
+              autoComplete="address-level2"
               value={form.city}
               onChange={updateField('city')}
+              aria-describedby={cityFromZip ? 'city-message' : undefined}
             />
+            {cityFromZip && (
+              <p id="city-message" className="field-helper">
+                Filled in from the ZIP code
+              </p>
+            )}
           </div>
           <div>
             <label className="field-label" htmlFor="state">
               State
             </label>
-            <select id="state" className="field-input" value={form.state} onChange={updateField('state')}>
+            <select
+              id="state"
+              className="field-input"
+              autoComplete="address-level1"
+              value={form.state}
+              onChange={updateField('state')}
+              aria-describedby={stateFromZip ? 'state-message' : undefined}
+            >
               <option value="" disabled>
                 Select state
               </option>
@@ -204,18 +280,11 @@ function SoftPull() {
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="field-label" htmlFor="zip">
-              Zip Code
-            </label>
-            <input
-              id="zip"
-              className="field-input"
-              placeholder="e.g. 90025"
-              value={form.zip}
-              onChange={updateField('zip')}
-            />
+            {stateFromZip && (
+              <p id="state-message" className="field-helper">
+                Filled in from the ZIP code
+              </p>
+            )}
           </div>
         </div>
 
@@ -297,8 +366,8 @@ function SoftPull() {
         )}
 
         <div className="soft-pull-submit-row">
-          <button type="submit" className="btn btn-dark" disabled={!canSubmit || status === 'loading'}>
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <button type="submit" className="btn btn-primary" disabled={!canSubmit || status === 'loading'}>
+            <Icon name="search" />
             {status === 'loading' ? 'Running Inquiry…' : 'Run Soft Pull Inquiry'}
           </button>
         </div>
@@ -360,7 +429,7 @@ function SoftPull() {
         ) : (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-file-lines" aria-hidden="true"></i>
+              <Icon name="file" />
             </span>
             <h3>No Inquiry Data Found</h3>
             <p>Results will appear here after running a soft pull. Check consent and ensure the inputs are correct.</p>

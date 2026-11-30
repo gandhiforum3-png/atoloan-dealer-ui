@@ -12,6 +12,7 @@ import {
 import { ApiError } from '../api/client'
 import StatusBadge from '../components/StatusBadge'
 import './Billing.css'
+import Icon from '../components/Icon'
 
 const SUBSCRIPTION_STATUS_LABELS = {
   active: 'Active',
@@ -25,11 +26,15 @@ const PAYMENT_STATUS_LABELS = {
   refunded: 'Refunded',
 }
 
-const BRAND_ICONS = {
-  visa: 'fa-cc-visa',
-  mastercard: 'fa-cc-mastercard',
-  amex: 'fa-cc-amex',
-  discover: 'fa-cc-discover',
+const BRAND_NAMES = {
+  visa: 'Visa',
+  mastercard: 'Mastercard',
+  amex: 'American Express',
+  discover: 'Discover',
+}
+
+function brandName(brand) {
+  return BRAND_NAMES[brand] || brand.charAt(0).toUpperCase() + brand.slice(1)
 }
 
 function friendlyError(err) {
@@ -143,7 +148,7 @@ function Billing() {
     return (
       <div className="card empty-state" style={{ padding: 40 }}>
         <span className="empty-state-icon">
-          <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <Icon name="alert-triangle" />
         </span>
         <h3>Couldn&apos;t load billing</h3>
         <p>{error}</p>
@@ -236,13 +241,12 @@ function Billing() {
               {paymentMethods.map((pm) => (
                 <li key={pm.id} className="billing-pm-row">
                   <div className="billing-pm-main">
-                    <i
-                      className={BRAND_ICONS[pm.brand] ? `fa-brands ${BRAND_ICONS[pm.brand]}` : 'fa-solid fa-credit-card'}
-                      aria-hidden="true"
-                    ></i>
+                    <span className="billing-pm-icon">
+                      <Icon name="credit-card" />
+                    </span>
                     <div>
                       <p className="billing-pm-name">
-                        {pm.brand.charAt(0).toUpperCase() + pm.brand.slice(1)} •••• {pm.last4}
+                        {brandName(pm.brand)} •••• {pm.last4}
                       </p>
                       <p className="billing-pm-sub">
                         Expires {String(pm.exp_month).padStart(2, '0')}/{String(pm.exp_year).slice(-2)}
@@ -275,7 +279,7 @@ function Billing() {
           )}
 
           <button className="btn btn-secondary btn-block" style={{ marginTop: 16 }} onClick={() => goToCheckout('add_card')}>
-            <i className="fa-solid fa-plus" aria-hidden="true"></i>
+            <Icon name="plus" />
             Add Payment Method
           </button>
         </div>
@@ -289,7 +293,7 @@ function Billing() {
         {history.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-receipt" aria-hidden="true"></i>
+              <Icon name="receipt" />
             </span>
             <h3>No Payments Yet</h3>
             <p>Your subscription charges and credit purchases will appear here.</p>

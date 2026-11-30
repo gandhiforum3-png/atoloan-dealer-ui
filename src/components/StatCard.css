@@ -13,9 +13,10 @@
 }
 
 .stat-card-value {
-  font-size: 30px;
-  font-weight: 700;
-  color: var(--color-text);
-  letter-spacing: -0.02em;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 800;
+  color: var(--heading);
+  letter-spacing: -0.5px;
 }
 

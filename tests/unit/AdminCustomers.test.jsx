@@ -7,6 +7,7 @@ import { AuthProvider } from '../../src/context/AuthContext'
 import { getCurrentUser } from '../../src/api/auth'
 import { listLenders } from '../../src/api/admin'
 import { closeCustomer, getCustomer, listCustomers, setCustomerStatus, updateCustomer } from '../../src/api/customers'
+import { validateZip } from '../../src/api/zip'
 
 vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), login: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
 vi.mock('../../src/api/applications', () => ({ getMyApplications: vi.fn(), getMyApplicationsSummary: vi.fn() }))
@@ -14,6 +15,7 @@ vi.mock('../../src/api/admin', () => ({
   listLenders: vi.fn(), getLender: vi.fn(), setLenderApproval: vi.fn(), rejectLender: vi.fn(),
   listAllApplications: vi.fn(), getAllApplicationsSummary: vi.fn(),
 }))
+vi.mock('../../src/api/zip', () => ({ validateZip: vi.fn() }))
 vi.mock('../../src/api/customers', () => ({
   listCustomers: vi.fn(), getCustomer: vi.fn(), updateCustomer: vi.fn(), setCustomerStatus: vi.fn(), closeCustomer: vi.fn(),
 }))
@@ -52,6 +54,7 @@ describe('admin customers', () => {
     vi.mocked(listLenders).mockResolvedValue([])
     vi.mocked(listCustomers).mockResolvedValue({ customers: [JANE], total: 1 })
     vi.mocked(getCustomer).mockResolvedValue(JANE_DETAIL)
+    vi.mocked(validateZip).mockResolvedValue({ zipcode: '94110', valid: true, city: 'San Francisco', state: 'CA' })
   })
 
   it('lists customers with status and last sign-in', async () => {
@@ -133,6 +136,46 @@ describe('admin customers', () => {
     await user.type(zip, '10')
     await user.click(within(form).getByRole('button', { name: 'Save changes' }))
     expect(updateCustomer).toHaveBeenCalledWith(7, { phone_number: '4155550199', zipcode: '94110' }) // only what was edited
+  })
+
+  it('puts ZIP before city and state, and fills them in from the ZIP', async () => {
+    vi.mocked(validateZip).mockResolvedValue({ zipcode: '85016', valid: true, city: 'Phoenix', state: 'AZ' })
+    vi.mocked(updateCustomer).mockResolvedValue({ ...JANE_DETAIL, applications: undefined })
+    const user = userEvent.setup()
+    renderPage()
+    const dialog = await openJane(user)
+
+    await user.click(await within(dialog).findByRole('button', { name: 'Edit details' }))
+    const form = await screen.findByRole('dialog', { name: 'Edit customer details' })
+    const labels = within(form).getAllByText(/^(ZIP code|City|State)$/u).map((el) => el.textContent)
+    expect(labels).toEqual(['ZIP code', 'City', 'State'])
+
+    const zip = within(form).getByLabelText('ZIP code')
+    await user.clear(zip)
+    await user.type(zip, '85016')
+    expect(validateZip).toHaveBeenCalledWith('85016')
+    expect(await within(form).findByDisplayValue('Phoenix')).toBeInTheDocument()
+    expect(within(form).getByLabelText('State')).toHaveValue('AZ')
+    expect(within(form).getAllByText('Filled in from the ZIP code')).toHaveLength(2)
+
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }))
+    expect(updateCustomer).toHaveBeenCalledWith(7, { zipcode: '85016', city: 'Phoenix', state: 'AZ' })
+  })
+
+  it('blocks saving an unknown ZIP', async () => {
+    vi.mocked(validateZip).mockResolvedValue({ zipcode: '00000', valid: false, city: null, state: null })
+    const user = userEvent.setup()
+    renderPage()
+    const dialog = await openJane(user)
+
+    await user.click(await within(dialog).findByRole('button', { name: 'Edit details' }))
+    const form = await screen.findByRole('dialog', { name: 'Edit customer details' })
+    const zip = within(form).getByLabelText('ZIP code')
+    await user.clear(zip)
+    await user.type(zip, '00000')
+    expect(await within(form).findByText('Enter a valid 5-digit ZIP code.')).toBeInTheDocument()
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }))
+    expect(updateCustomer).not.toHaveBeenCalled()
   })
 
   it('edits around legacy values the admin did not touch', async () => {

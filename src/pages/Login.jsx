@@ -93,7 +93,7 @@ function Login() {
                 </p>
               )}
 
-              <button type="submit" className="btn btn-dark btn-block" disabled={submitting}>
+              <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
                 {submitting ? 'Signing In…' : 'Sign In to Dashboard'}
               </button>
             </form>

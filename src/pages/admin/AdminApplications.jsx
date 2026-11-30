@@ -7,6 +7,7 @@ import StatCard from '../../components/StatCard'
 import usePagedApplications from '../../hooks/usePagedApplications'
 import '../Applications.css'
 import './Admin.css'
+import Icon from '../../components/Icon'
 
 function AdminApplications() {
   const [dealerId, setDealerId] = useState('')
@@ -110,7 +111,7 @@ function AdminApplications() {
         ) : status === 'error' ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
             </span>
             <h3>Couldn&apos;t load applications</h3>
             <p>{error}</p>
@@ -118,7 +119,7 @@ function AdminApplications() {
         ) : applications.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-file-lines" aria-hidden="true"></i>
+              <Icon name="file" />
             </span>
             <h3>No applications</h3>
             <p>

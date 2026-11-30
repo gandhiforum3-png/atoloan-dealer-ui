@@ -6,6 +6,7 @@ import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/useAuth'
 import { formatDate, friendlyError } from '../utils/format'
 import './Dealers.css'
+import Icon from '../components/Icon'
 
 const EMPTY_FORM = { name: '', dealership_name: '', email: '', is_admin: false }
 
@@ -127,7 +128,7 @@ function TemporaryPasswordModal({ title, dealer, password, onClose }) {
       <div className="dealers-password-row">
         <code className="dealers-password-value">{password}</code>
         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
-          <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+          <Icon name={copied ? 'check' : 'copy'} />
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
@@ -175,7 +176,7 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
       <td>
         <div className="dealers-actions">
           <button type="button" className="dealers-icon-btn" title="Edit" aria-label={`Edit ${label}`} onClick={() => onEdit(dealer)}>
-            <i className="fa-solid fa-pen" aria-hidden="true"></i>
+            <Icon name="pencil" />
           </button>
           <button
             type="button"
@@ -184,7 +185,7 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
             aria-label={`Reset password for ${label}`}
             onClick={() => onResetPassword(dealer)}
           >
-            <i className="fa-solid fa-key" aria-hidden="true"></i>
+            <Icon name="key" />
           </button>
           {dealer.is_active ? (
             <button
@@ -195,7 +196,7 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
               onClick={() => onDeactivate(dealer)}
               disabled={isSelf}
             >
-              <i className="fa-solid fa-ban" aria-hidden="true"></i>
+              <Icon name="ban" />
             </button>
           ) : (
             <button
@@ -205,7 +206,7 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
               aria-label={`Reactivate ${label}`}
               onClick={() => onActivate(dealer)}
             >
-              <i className="fa-solid fa-rotate-left" aria-hidden="true"></i>
+              <Icon name="undo" />
             </button>
           )}
         </div>
@@ -269,14 +270,14 @@ function Dealers() {
         </div>
         <div className="page-header-actions">
           <button type="button" className="btn btn-primary" onClick={() => setModal({ type: 'add' })}>
-            <i className="fa-solid fa-plus" aria-hidden="true"></i> Add Dealer
+            <Icon name="plus" /> Add Dealer
           </button>
         </div>
       </div>
 
       <div className="card dealers-card">
         <div className="dealers-search">
-          <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <Icon name="search" />
           <label htmlFor="dealer-search" className="visually-hidden">
             Search dealers
           </label>
@@ -295,7 +296,7 @@ function Dealers() {
         ) : error ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
             </span>
             <h3>Couldn&apos;t load dealers</h3>
             <p>{error}</p>
@@ -303,7 +304,7 @@ function Dealers() {
         ) : dealers.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-building" aria-hidden="true"></i>
+              <Icon name="building" />
             </span>
             <h3>{search ? 'No matching dealers' : 'No Dealers Yet'}</h3>
             <p>{search ? 'Try a different name or email.' : 'Onboard your first dealership to get started.'}</p>

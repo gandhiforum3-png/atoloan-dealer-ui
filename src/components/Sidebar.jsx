@@ -5,24 +5,25 @@ import { useAuth } from '../context/useAuth'
 import { LENDERS_CHANGED_EVENT } from '../pages/admin/AdminLenders'
 import BrandMark from './BrandMark'
 import './Sidebar.css'
+import Icon from './Icon'
 
 // Unset in an environment → the link hides itself.
 const CUSTOMER_SITE_URL = import.meta.env.VITE_CUSTOMER_SITE_URL
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'fa-house' },
-  { to: '/soft-pull', label: 'Soft Pull', icon: 'fa-user-check' },
-  { to: '/bank-network', label: 'Bank Network', icon: 'fa-shield-halved' },
-  { to: '/applications', label: 'Applications', icon: 'fa-file-lines' },
-  { to: '/billing', label: 'Billing', icon: 'fa-credit-card' },
-  { to: '/qr-code', label: 'QR Code', icon: 'fa-qrcode' },
+  { to: '/dashboard', label: 'Dashboard', icon: 'home' },
+  { to: '/soft-pull', label: 'Soft Pull', icon: 'user-check' },
+  { to: '/bank-network', label: 'Bank Network', icon: 'shield-check' },
+  { to: '/applications', label: 'Applications', icon: 'file' },
+  { to: '/billing', label: 'Billing', icon: 'credit-card' },
+  { to: '/qr-code', label: 'QR Code', icon: 'qr-code' },
 ]
 
 const ADMIN_ITEMS = [
-  { to: '/admin/lenders', label: 'Lender Approvals', icon: 'fa-building-columns', badge: 'pendingLenders' },
-  { to: '/admin/dealers', label: 'Dealers', icon: 'fa-users-gear' },
-  { to: '/admin/applications', label: 'All Applications', icon: 'fa-folder-open' },
-  { to: '/admin/customers', label: 'Customers', icon: 'fa-user-group' },
+  { to: '/admin/lenders', label: 'Lender Approvals', icon: 'bank', badge: 'pendingLenders' },
+  { to: '/admin/dealers', label: 'Dealers', icon: 'user-cog' },
+  { to: '/admin/applications', label: 'All Applications', icon: 'folder-open' },
+  { to: '/admin/customers', label: 'Customers', icon: 'users' },
 ]
 
 // Pending-lender count for the admin badge; refreshed when the lender queue changes.
@@ -50,7 +51,7 @@ function usePendingLenderCount(enabled) {
 function SidebarLink({ item, badge }) {
   return (
     <NavLink to={item.to} className={({ isActive }) => `sidebar-link${isActive ? ' sidebar-link--active' : ''}`}>
-      <i className={`fa-solid ${item.icon}`} aria-hidden="true"></i>
+      <Icon name={item.icon} />
       <span>{item.label}</span>
       {badge > 0 && (
         <span className="sidebar-badge" aria-label={`${badge} pending`}>
@@ -94,7 +95,7 @@ function Sidebar() {
             className="sidebar-link sidebar-link--external"
             aria-label="View customer site (opens in a new tab)"
           >
-            <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <Icon name="external-link" />
             <span>View customer site</span>
           </a>
         )}

@@ -6,6 +6,7 @@ import StatusBadge from '../../components/StatusBadge'
 import { formatDate, friendlyError } from '../../utils/format'
 import '../Applications.css'
 import './Admin.css'
+import Icon from '../../components/Icon'
 
 // Tells the sidebar's pending-count badge to refresh
 export const LENDERS_CHANGED_EVENT = 'atoloan:lenders-changed'
@@ -190,10 +191,10 @@ function AdminLenders() {
 
       {notice && (
         <div className="page-notice" role="status">
-          <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <Icon name="circle-check" />
           {notice}
           <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)}>
-            <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+            <Icon name="x" />
           </button>
         </div>
       )}
@@ -219,7 +220,7 @@ function AdminLenders() {
         ) : error ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
             </span>
             <h3>Couldn&apos;t load lenders</h3>
             <p>{error}</p>
@@ -227,7 +228,7 @@ function AdminLenders() {
         ) : visible.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className={`fa-solid ${filter === 'pending' ? 'fa-circle-check' : 'fa-building-columns'}`} aria-hidden="true"></i>
+              <Icon name={filter === 'pending' ? 'circle-check' : 'bank'} />
             </span>
             <h3>{filter === 'pending' ? "You're all caught up" : 'No lenders'}</h3>
             <p>

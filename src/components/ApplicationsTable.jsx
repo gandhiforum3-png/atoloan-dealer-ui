@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { currencyFormatter, formatDateTime } from '../utils/format'
 import '../pages/Applications.css'
+import Icon from './Icon'
 
 function Fact({ label, children }) {
   return (
@@ -96,7 +97,7 @@ function ApplicationsTable({ applications, showDealer = false }) {
                         toggle()
                       }}
                     >
-                      <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'}`} aria-hidden="true"></i>
+                      <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
                     </button>
                   </td>
                 </tr>

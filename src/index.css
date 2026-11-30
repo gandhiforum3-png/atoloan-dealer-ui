@@ -1,39 +1,78 @@
 :root {
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
+  /* Atoloans design tokens — same palette as atoloan-ui (src/styles/tokens.css,
+     Figma "Atoloans"). Buttons and chips are full pills, cards 18px, inputs 12px.
+     One green primary action per screen; navy carries the dark surfaces. */
+  --bg: #f6f8f9;
+  --surface: #ffffff;
+  --soft: #eef2f4;
+  --mint: #e7f3ea;
+  --mint-line: #bfe3c6;
+  --sky: #dcebf7;
+  --info-bg: #eaf2fb;
+  --info-ink: #1d5fa8;
+  --ink: #1f2b37;
+  --heading: #15212d;
+  --muted: #556472;
+  --line: #dfe5ea;
+  --field: #7d8d9b;
+  --cta: #238636;
+  --cta-hover: #1b6e2b;
+  --cta-disabled: #9dcca6;
+  --accent: #3ba84b;
+  --link: #1f7a31;
+  --on-cta: #ffffff;
+  --nav: #15212d;
+  --band-ink: #c6d1db;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --error-line: #f2b8b5;
+  --warn-bg: #fff3d6;
+  --warn-ink: #6b4e00;
+  --warn-line: #f0d48a;
+  --radius-pill: 999px;
+  --radius-card: 18px;
+  --radius-tile: 14px;
+  --radius-input: 12px;
+  --focus-ring: 0 0 0 4px rgba(35, 134, 54, 0.18);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --color-navy-950: #0b1120;
-  --color-navy-900: #0f1424;
-  --color-navy-800: #171e35;
+  /* Dealer-hub names, mapped onto the tokens above */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--line);
 
-  --color-primary: #4f46e5;
-  --color-primary-dark: #4338ca;
-  --color-primary-light: #eef2ff;
+  --color-navy-950: var(--nav);
+  --color-navy-900: #1b2936;
+  --color-navy-800: #22323f;
 
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-faint: #94a3b8;
-  --color-text-on-dark: #f8fafc;
-  --color-text-on-dark-muted: #94a3b8;
+  --color-primary: var(--cta);
+  --color-primary-dark: var(--cta-hover);
+  --color-primary-light: var(--mint);
 
-  --color-success-bg: #dcfce7;
-  --color-success-text: #16a34a;
-  --color-warning-bg: #fef3c7;
-  --color-warning-text: #b45309;
-  --color-danger-bg: #fee2e2;
-  --color-danger-text: #dc2626;
-  --color-neutral-bg: #e2e8f0;
-  --color-neutral-text: #475569;
+  --color-text: var(--ink);
+  --color-heading: var(--heading);
+  --color-text-muted: var(--muted);
+  --color-text-faint: var(--field);
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: var(--band-ink);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --color-success-bg: var(--mint);
+  --color-success-text: var(--link);
+  --color-warning-bg: var(--warn-bg);
+  --color-warning-text: var(--warn-ink);
+  --color-danger-bg: var(--error-bg);
+  --color-danger-text: var(--error);
+  --color-neutral-bg: var(--soft);
+  --color-neutral-text: var(--muted);
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-panel: 0 20px 60px rgba(15, 23, 42, 0.18);
+  --radius-sm: var(--radius-input);
+  --radius-md: var(--radius-card);
+  --radius-lg: 24px;
 
-  font-family: 'Lato', 'Montserrat', system-ui, -apple-system, sans-serif;
+  --shadow-card: 0 8px 24px rgba(21, 33, 45, 0.06);
+  --shadow-panel: 0 16px 40px -8px rgba(21, 33, 45, 0.14);
+
+  font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 
@@ -45,6 +84,8 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,

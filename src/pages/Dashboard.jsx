@@ -6,6 +6,7 @@ import { getMyApplications, getMyApplicationsSummary } from '../api/applications
 import { useAuth } from '../context/useAuth'
 import { friendlyError } from '../utils/format'
 import './Dashboard.css'
+import Icon from '../components/Icon'
 
 function formatDate(value) {
   return value ? new Date(value).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—'
@@ -61,7 +62,7 @@ function Dashboard() {
         </div>
         <div className="page-header-actions">
           <Link to="/soft-pull" className="btn btn-primary">
-            <i className="fa-solid fa-plus" aria-hidden="true"></i>
+            <Icon name="plus" />
             New Application
           </Link>
         </div>
@@ -69,7 +70,7 @@ function Dashboard() {
 
       {pendingLenders > 0 && (
         <div className="admin-callout" role="status">
-          <i className="fa-solid fa-building-columns" aria-hidden="true"></i>
+          <Icon name="bank" />
           <p>
             <strong>
               {pendingLenders} lender{pendingLenders === 1 ? '' : 's'} awaiting approval.
@@ -92,7 +93,7 @@ function Dashboard() {
         <div className="qr-promo-card">
           <div>
             <span className="qr-promo-icon">
-              <i className="fa-solid fa-qrcode" aria-hidden="true"></i>
+              <Icon name="qr-code" />
             </span>
             <h3>Generate QR Code</h3>
             <p>
@@ -102,7 +103,7 @@ function Dashboard() {
           </div>
           <Link to="/qr-code" className="btn btn-primary btn-block">
             Get QR Code
-            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            <Icon name="arrow-right" />
           </Link>
         </div>
       </div>

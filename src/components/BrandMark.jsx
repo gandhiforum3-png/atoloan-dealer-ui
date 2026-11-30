@@ -1,10 +1,11 @@
 import './BrandMark.css'
+import Icon from './Icon'
 
 function BrandMark({ variant = 'sidebar' }) {
   return (
     <div className={`brand-mark brand-mark--${variant}`}>
       <span className="brand-mark-icon">
-        <i className="fa-solid fa-car-side" aria-hidden="true"></i>
+        <Icon name="car-sm" />
       </span>
       <span className="brand-mark-name">Atoloan Dealer Hub</span>
     </div>

@@ -3,6 +3,7 @@ import { getBanks, getMyBankNetwork, saveMyBankNetwork } from '../api/banks'
 import { ApiError } from '../api/client'
 import RateSheetUploadCard from '../components/RateSheetUploadCard'
 import './BankNetwork.css'
+import Icon from '../components/Icon'
 
 function friendlyError(err) {
   return err instanceof ApiError ? err.message : 'Unable to reach the server. Is the backend running?'
@@ -98,7 +99,7 @@ function BankNetwork() {
         ) : error ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
             </span>
             <h3>Couldn&apos;t load banks</h3>
             <p>{error}</p>
@@ -106,7 +107,7 @@ function BankNetwork() {
         ) : banks.length === 0 ? (
           <div className="empty-state">
             <span className="empty-state-icon">
-              <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <Icon name="shield-check" />
             </span>
             <h3>No Banks Available</h3>
             <p>No bank or credit union partners were returned by the network.</p>
@@ -140,7 +141,7 @@ function BankNetwork() {
             )}
 
             <button type="submit" className="btn btn-primary" disabled={!hasChanges || saving}>
-              <i className="fa-solid fa-link" aria-hidden="true"></i>
+              <Icon name="link" />
               {saving ? 'Saving…' : 'Save Network'}
             </button>
 

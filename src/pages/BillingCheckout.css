@@ -51,8 +51,9 @@
 }
 
 .checkout-plan-card.is-picked {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  border-color: var(--cta);
+  box-shadow: 0 0 0 1px var(--cta);
+  background: var(--mint);
 }
 
 .checkout-badge {
@@ -110,7 +111,7 @@
   gap: 8px;
 }
 
-.checkout-plan-features li i {
+.checkout-plan-features li .icon {
   color: var(--color-success-text);
   margin-top: 2px;
 }
@@ -152,7 +153,7 @@
   color: var(--color-text-muted);
 }
 
-.checkout-trust-row i {
+.checkout-trust-row .icon {
   color: var(--color-success-text);
 }
 

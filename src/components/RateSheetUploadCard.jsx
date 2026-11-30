@@ -3,6 +3,7 @@ import { uploadRateSheet, confirmRateSheet } from '../api/rateSheets'
 import { ApiError } from '../api/client'
 import RateSheetReview from './RateSheetReview'
 import './RateSheetUploadCard.css'
+import Icon from './Icon'
 
 function friendlyError(err) {
   return err instanceof ApiError ? err.message : 'Unable to reach the server. Is the backend running?'
@@ -97,7 +98,7 @@ function RateSheetUploadCard({ onApproved }) {
         )}
 
         <button type="submit" className="btn btn-primary" disabled={!file || uploading}>
-          <i className="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+          <Icon name="upload" />
           {uploading ? 'Parsing…' : 'Upload & Parse'}
         </button>
 
@@ -111,7 +112,7 @@ function RateSheetUploadCard({ onApproved }) {
           {result.rate_sheet ? (
             approved ? (
               <p className="rate-sheet-result-title">
-                <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <Icon name="circle-check" />
                 {approved.bank_name} added to your bank network.
                 {approved.approval_status === 'pending' &&
                   ' Atoloan will review the rates before customers can be matched to this lender.'}
@@ -119,7 +120,7 @@ function RateSheetUploadCard({ onApproved }) {
             ) : (
               <>
                 <p className="rate-sheet-result-title">
-                  <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  <Icon name="circle-check" />
                   Parsed {result.rate_sheet.credit_union_info?.name || result.filename} — review before
                   approving
                 </p>
@@ -142,7 +143,7 @@ function RateSheetUploadCard({ onApproved }) {
                     onClick={handleApprove}
                     disabled={approving}
                   >
-                    <i className="fa-solid fa-check" aria-hidden="true"></i>
+                    <Icon name="check" />
                     {approving ? 'Adding to Network…' : 'Approve & Add to Network'}
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={reset} disabled={approving}>
@@ -153,7 +154,7 @@ function RateSheetUploadCard({ onApproved }) {
             )
           ) : (
             <p className="rate-sheet-result-title rate-sheet-result-title--failed">
-              <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              <Icon name="alert-triangle" />
               {result.parse_error || 'The rate sheet could not be parsed.'}
             </p>
           )}
