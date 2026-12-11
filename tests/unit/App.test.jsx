@@ -7,7 +7,6 @@ import { getCurrentUser } from '../../src/api/auth'
 
 vi.mock('../../src/api/auth', () => ({
   getCurrentUser: vi.fn(),
-  login: vi.fn(),
   logout: vi.fn(),
 }))
 

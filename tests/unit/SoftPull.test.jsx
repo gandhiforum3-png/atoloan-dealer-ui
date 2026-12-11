@@ -7,7 +7,7 @@ import { AuthProvider } from '../../src/context/AuthContext'
 import { getCurrentUser } from '../../src/api/auth'
 import { validateZip } from '../../src/api/zip'
 
-vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), login: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
+vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
 vi.mock('../../src/api/admin', () => ({ listLenders: vi.fn().mockResolvedValue([]) }))
 vi.mock('../../src/api/softPull', () => ({ submitSoftPull: vi.fn() }))
 vi.mock('../../src/api/zip', () => ({ validateZip: vi.fn() }))

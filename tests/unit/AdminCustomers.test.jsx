@@ -9,7 +9,7 @@ import { listLenders } from '../../src/api/admin'
 import { closeCustomer, getCustomer, listCustomers, setCustomerStatus, updateCustomer } from '../../src/api/customers'
 import { validateZip } from '../../src/api/zip'
 
-vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), login: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
+vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
 vi.mock('../../src/api/applications', () => ({ getMyApplications: vi.fn(), getMyApplicationsSummary: vi.fn() }))
 vi.mock('../../src/api/admin', () => ({
   listLenders: vi.fn(), getLender: vi.fn(), setLenderApproval: vi.fn(), rejectLender: vi.fn(),

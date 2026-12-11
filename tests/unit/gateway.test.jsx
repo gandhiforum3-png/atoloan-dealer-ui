@@ -6,8 +6,8 @@ import App from '../../src/App'
 import { AuthProvider } from '../../src/context/AuthContext'
 import { browser, gatewaySignInUrl, gatewaySignOutUrl } from '../../src/api/gateway'
 
-// Gateway mode (VITE_AUTH_MODE=gateway): dealers sign in at auth.<domain> through the
-// gateway on dealer-api.<domain>; this site never sees a password.
+// Dealers sign in at auth.<domain> through the gateway on dealer-api.<domain>;
+// this site never sees a password.
 const API = 'https://dealer-api.example.com'
 const here = () => window.location.origin
 
@@ -24,10 +24,14 @@ function json(status, body) {
 
 let assign
 let fetchMock
-function stubSession(user) {
-  fetchMock = vi.fn((url) =>
-    String(url).endsWith('/auth/me') && user ? json(200, user) : json(401, { detail: 'Not authenticated' })
-  )
+// routes: path -> [status, body]; /auth/me answers per `user`
+function stubApi(user, routes = {}) {
+  fetchMock = vi.fn((url) => {
+    const path = String(url).replace(/^https?:\/\/[^/]+/u, '').split('?')[0]
+    if (path === '/auth/me') return user ? json(200, user) : json(401, { detail: 'not authenticated' })
+    const [status, body] = routes[path] || [200, []]
+    return json(status, body)
+  })
   vi.stubGlobal('fetch', fetchMock)
 }
 
@@ -42,7 +46,6 @@ function renderApp(path) {
 }
 
 beforeEach(() => {
-  vi.stubEnv('VITE_AUTH_MODE', 'gateway')
   vi.stubEnv('VITE_API_URL', API)
   assign = vi.spyOn(browser, 'assign').mockImplementation(() => {})
 })
@@ -58,8 +61,8 @@ describe('dealer sign-in through the gateway', () => {
     expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login`)}`)
   })
 
-  it('the login page offers a button to the sign-in pages, not a password form', async () => {
-    stubSession(null)
+  it('the login page offers a button to the sign-in pages, never a password form', async () => {
+    stubApi(null)
     const user = userEvent.setup()
     renderApp('/dashboard')
 
@@ -71,19 +74,52 @@ describe('dealer sign-in through the gateway', () => {
   })
 
   it('a signed-in dealer goes straight to the dashboard', async () => {
-    stubSession(MOCK_USER)
+    stubApi(MOCK_USER)
     renderApp('/login')
     expect(await screen.findByText('Hello, Andrew')).toBeInTheDocument()
     expect(assign).not.toHaveBeenCalled()
   })
 
-  it('signs out through the gateway, without calling /auth/logout', async () => {
-    stubSession(MOCK_USER)
+  it('signs out through the gateway, without calling the API', async () => {
+    stubApi(MOCK_USER)
     const user = userEvent.setup()
     renderApp('/dashboard')
 
     await user.click(await screen.findByRole('button', { name: /sign out|log out/i }))
     expect(assign).toHaveBeenCalledWith(gatewaySignOutUrl())
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/logout'))).toBe(false)
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(false)
+  })
+
+  it('a 401 during the session signs the dealer out', async () => {
+    stubApi(MOCK_USER, { '/applications': [401, { detail: 'invalid or expired session' }], '/applications/summary': [401, { detail: 'invalid or expired session' }] })
+    renderApp('/applications')
+    expect(await screen.findByText('Welcome Back')).toBeInTheDocument()
+  })
+
+  it('after setting a new password, signs in again with it', async () => {
+    stubApi({ ...MOCK_USER, must_change_password: true }, { '/auth/change-password': [200, MOCK_USER] })
+    const user = userEvent.setup()
+    renderApp('/dashboard')
+
+    await user.type(await screen.findByLabelText('Temporary Password'), 'temporary-password')
+    await user.type(screen.getByLabelText('New Password (12+ characters)'), 'a-new-long-password')
+    await user.type(screen.getByLabelText('Confirm New Password'), 'a-new-long-password')
+    await user.click(screen.getByRole('button', { name: 'Save Password' }))
+    expect(assign).toHaveBeenCalledWith(gatewaySignOutUrl())
+  })
+
+  it('a wrong temporary password is an error on the form, not a sign-out', async () => {
+    stubApi({ ...MOCK_USER, must_change_password: true }, {
+      '/auth/change-password': [401, { detail: 'current password is incorrect' }],
+    })
+    const user = userEvent.setup()
+    renderApp('/dashboard')
+
+    await user.type(await screen.findByLabelText('Temporary Password'), 'wrong-password')
+    await user.type(screen.getByLabelText('New Password (12+ characters)'), 'a-new-long-password')
+    await user.type(screen.getByLabelText('Confirm New Password'), 'a-new-long-password')
+    await user.click(screen.getByRole('button', { name: 'Save Password' }))
+    expect(await screen.findByText('current password is incorrect')).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
   })
 })

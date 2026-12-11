@@ -22,7 +22,21 @@ npm test              # unit + e2e
 
 - `.env.development` — `VITE_API_URL` for local dev
 - `.env.production` — `VITE_API_URL` for production builds
-- `VITE_AUTH_MODE` (Docker build arg, default `cookie`) — `cookie`: this site's password form. `gateway`: dealers sign in at `auth.<domain>` through the gateway on `dealer-api.<domain>` (`/oauth2/start`, `/oauth2/sign_out`). Production (`dealer-api`) is gateway-only; keep `cookie` locally.
+
+## Signing in
+
+Dealers sign in at `auth.<domain>` through the gateway (oauth2-proxy) on
+`dealer-api.<domain>`: the login page's button goes to `/oauth2/start`, sign-out to
+`/oauth2/sign_out`. The gateway keeps the session and adds the dealer's access token to every
+API call, so this site never sees a password. A 401 from any call signs the dealer out.
+
+Locally there is no gateway, and a deployed `dealer-api` won't work from localhost: its
+session cookie is `SameSite=Strict` and its CORS allows only `dealer.<domain>`. To sign in
+locally, run atoloans-auth's stack (Hydra, atoloans-auth, the dealer oauth2-proxy) behind
+an ingress or nginx that serves this site and `dealer-api` on one site. That proxy must ask
+the oauth2-proxy's `/oauth2/auth` before each API call, as
+`gateway-dealer-api-aws-<env>.yaml` does. Then point `VITE_API_URL` at it. For UI-only work,
+the unit tests mock the API.
 
 ## Deployment
 

@@ -11,7 +11,6 @@ import { getMyApplications, getMyApplicationsSummary } from '../../src/api/appli
 
 vi.mock('../../src/api/auth', () => ({
   getCurrentUser: vi.fn(),
-  login: vi.fn(),
   logout: vi.fn(),
   changePassword: vi.fn(),
 }))
