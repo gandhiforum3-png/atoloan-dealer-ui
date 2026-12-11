@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import BrandMark from '../components/BrandMark'
 import { useAuth } from '../context/useAuth'
 import { ApiError } from '../api/client'
+import { browser, gatewaySignInUrl, usesGateway } from '../api/gateway'
 import './Login.css'
 
 function Login() {
@@ -58,45 +59,58 @@ function Login() {
             <h2>Welcome Back</h2>
             <p className="login-form-subtitle">Enter your dealership credentials to access your hub</p>
 
-            <form onSubmit={handleSubmit}>
-              <label className="field-label" htmlFor="email">
-                Dealer Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="field-input"
-                placeholder="manager@westsideauto.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
-                required
-              />
-
-              <label className="field-label" htmlFor="password">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                className="field-input"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete="current-password"
-                required
-              />
-
-              {error && (
-                <p className="login-error" role="alert">
-                  {error}
-                </p>
-              )}
-
-              <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-                {submitting ? 'Signing In…' : 'Sign In to Dashboard'}
+            {usesGateway() ? (
+              // A button, never an automatic redirect: if the session cookie ever failed
+              // to stick, an automatic one would loop between here and the sign-in pages
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                disabled={status === 'loading'}
+                onClick={() => browser.assign(gatewaySignInUrl())}
+              >
+                Sign In to Dashboard
               </button>
-            </form>
+            ) : (
+              <form onSubmit={handleSubmit}>
+                <label className="field-label" htmlFor="email">
+                  Dealer Email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  className="field-input"
+                  placeholder="manager@westsideauto.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  required
+                />
+
+                <label className="field-label" htmlFor="password">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  className="field-input"
+                  placeholder="••••••••••••"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+
+                {error && (
+                  <p className="login-error" role="alert">
+                    {error}
+                  </p>
+                )}
+
+                <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+                  {submitting ? 'Signing In…' : 'Sign In to Dashboard'}
+                </button>
+              </form>
+            )}
 
             <p className="login-help">Forgot your password? Ask your Atoloan administrator to reset it.</p>
           </div>

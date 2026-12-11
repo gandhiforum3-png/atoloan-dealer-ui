@@ -22,6 +22,7 @@ npm test              # unit + e2e
 
 - `.env.development` — `VITE_API_URL` for local dev
 - `.env.production` — `VITE_API_URL` for production builds
+- `VITE_AUTH_MODE` (Docker build arg, default `cookie`) — `cookie`: this site's password form. `gateway`: dealers sign in at `auth.<domain>` through the gateway on `dealer-api.<domain>` (`/oauth2/start`, `/oauth2/sign_out`). Production (`dealer-api`) is gateway-only; keep `cookie` locally.
 
 ## Deployment
 
