@@ -1,12 +1,6 @@
-// How dealers sign in (VITE_AUTH_MODE):
-//   cookie   (default) this site's password form; dealer-hub sets its session cookie
-//   gateway  the sign-in pages at auth.<domain>, reached through the gateway (oauth2-proxy)
-//            on dealer-api.<domain>, which keeps the session and adds the access token to
-//            every API call. Needs the deployed ingress: locally, use cookie.
-// Read on every call so tests can switch it.
-export function usesGateway() {
-  return import.meta.env.VITE_AUTH_MODE === 'gateway'
-}
+// Dealers sign in at auth.<domain>, through the gateway (oauth2-proxy) on dealer-api.<domain>.
+// It keeps the session and adds the dealer's access token to every API call; this site
+// never sees a password. Locally there is no gateway: see the README.
 
 const apiUrl = () => import.meta.env.VITE_API_URL ?? ''
 

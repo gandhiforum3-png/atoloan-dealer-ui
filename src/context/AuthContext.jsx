@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import {
-  changePassword as changePasswordRequest,
-  getCurrentUser,
-  login as loginRequest,
-  logout as logoutRequest,
-} from '../api/auth'
+import { changePassword as changePasswordRequest, getCurrentUser, logout as logoutRequest } from '../api/auth'
+import { setUnauthorizedHandler } from '../api/client'
 import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }) {
@@ -13,6 +9,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let cancelled = false
+
+    // Any 401 later on: the gateway session ended (expired, signed out elsewhere, password
+    // changed, account deactivated). RequireAuth then sends the dealer to /login.
+    setUnauthorizedHandler(() => {
+      setUser(null)
+      setStatus('anonymous')
+    })
 
     getCurrentUser()
       .then((data) => {
@@ -27,19 +30,14 @@ export function AuthProvider({ children }) {
 
     return () => {
       cancelled = true
+      setUnauthorizedHandler(null)
     }
   }, [])
 
-  const login = useCallback(async (email, password) => {
-    const data = await loginRequest(email, password)
-    setUser(data)
-    setStatus('authenticated')
-    return data
-  }, [])
-
+  // A new password ends every sign-in, this browser's too: sign in again with it
   const changePassword = useCallback(async (currentPassword, newPassword) => {
     const data = await changePasswordRequest(currentPassword, newPassword)
-    setUser(data)
+    await logoutRequest()
     return data
   }, [])
 
@@ -49,5 +47,5 @@ export function AuthProvider({ children }) {
     setStatus('anonymous')
   }, [])
 
-  return <AuthContext.Provider value={{ user, status, login, changePassword, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, status, changePassword, logout }}>{children}</AuthContext.Provider>
 }

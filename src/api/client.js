@@ -8,6 +8,13 @@ export class ApiError extends Error {
   }
 }
 
+// Called on a 401 from any call but the password change (where 401 means a wrong
+// current password): the gateway session ended, so the dealer is signed out.
+let onUnauthorized = null
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler
+}
+
 export async function apiFetch(path, { headers, ...rest } = {}) {
   // Let the browser set the multipart boundary itself for FormData bodies —
   // forcing Content-Type: application/json here would break file uploads.
@@ -22,6 +29,8 @@ export async function apiFetch(path, { headers, ...rest } = {}) {
   if (response.status === 204) return null
 
   const data = await response.json().catch(() => null)
+
+  if (response.status === 401 && path !== '/auth/change-password') onUnauthorized?.()
 
   if (!response.ok) {
     const message = typeof data?.detail === 'string' ? data.detail : `Request failed (${response.status})`
