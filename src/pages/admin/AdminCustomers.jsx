@@ -194,7 +194,7 @@ function AdminCustomers() {
           onConfirm={async () => {
             const next = target.status === 'disabled' ? 'active' : 'disabled'
             await setCustomerStatus(target.id, next)
-            patchRow(target.id, { status: next, ...(next === 'disabled' ? { active_sessions: 0 } : {}) })
+            patchRow(target.id, { status: next })
             close()
           }}
         >

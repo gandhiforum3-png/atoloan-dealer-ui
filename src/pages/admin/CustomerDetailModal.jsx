@@ -62,10 +62,6 @@ function CustomerDetailModal({ customer, onClose, onEdit, onToggleStatus, onClos
           <dt>Last sign-in</dt>
           <dd>{formatDateTime(shown.last_login_at)}</dd>
         </div>
-        <div>
-          <dt>Sessions</dt>
-          <dd>{`${shown.active_sessions} active session${shown.active_sessions === 1 ? '' : 's'}`}</dd>
-        </div>
       </dl>
 
       <h3 className="customer-section-title">Applications</h3>

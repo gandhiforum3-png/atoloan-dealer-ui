@@ -23,7 +23,7 @@ vi.mock('../../src/api/customers', () => ({
 const ADMIN = { dealer_id: 'DLR-000001', email: 'admin@atoloans.com', name: 'Ana', dealership_name: 'ATO', is_admin: true, must_change_password: false }
 const JANE = {
   id: 7, email: 'jane@example.com', first_name: 'Jane', last_name: 'Doe', phone_number: '4155550100', status: 'active',
-  created_at: '2026-09-01T12:00:00Z', last_login_at: '2026-10-05T12:00:00Z', active_sessions: 1, applications: 1,
+  created_at: '2026-09-01T12:00:00Z', last_login_at: '2026-10-05T12:00:00Z', applications: 1,
 }
 const JANE_DETAIL = {
   ...JANE, address: '1 Main St', city: 'San Francisco', state: 'CA', zipcode: '94102',
@@ -78,7 +78,6 @@ describe('admin customers', () => {
     renderPage()
     const dialog = await openJane(user)
     expect(await within(dialog).findByText('Alpha CU')).toBeInTheDocument()
-    expect(within(dialog).getByText('1 active session')).toBeInTheDocument()
     expect(within(dialog).getByText('1 of 2 documents')).toBeInTheDocument()
     expect(getCustomer).toHaveBeenCalledWith(7)
   })
