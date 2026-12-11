@@ -6,6 +6,10 @@ RUN npm ci
 COPY . .
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+# cookie: the site's own password sign-in; gateway: sign-in at auth.<domain> through the
+# gateway on dealer-api.<domain> (auth plan step 3). Switch only once its gateway routes are live.
+ARG VITE_AUTH_MODE=cookie
+ENV VITE_AUTH_MODE=$VITE_AUTH_MODE
 RUN npm run build
 
 # Stage 2: Serve
