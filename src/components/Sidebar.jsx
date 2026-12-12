@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { listLenders } from '../api/admin'
 import { useAuth } from '../context/useAuth'
+import { hasRole } from '../utils/roles'
 import { LENDERS_CHANGED_EVENT } from '../pages/admin/AdminLenders'
 import BrandMark from './BrandMark'
 import './Sidebar.css'
@@ -10,13 +11,15 @@ import Icon from './Icon'
 // Unset in an environment → the link hides itself.
 const CUSTOMER_SITE_URL = import.meta.env.VITE_CUSTOMER_SITE_URL
 
+// `role`: the least a user needs to see the item (owner > manager > staff)
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'home' },
-  { to: '/soft-pull', label: 'Soft Pull', icon: 'user-check' },
-  { to: '/bank-network', label: 'Bank Network', icon: 'shield-check' },
-  { to: '/applications', label: 'Applications', icon: 'file' },
-  { to: '/billing', label: 'Billing', icon: 'credit-card' },
-  { to: '/qr-code', label: 'QR Code', icon: 'qr-code' },
+  { to: '/dashboard', label: 'Dashboard', icon: 'home', role: 'staff' },
+  { to: '/soft-pull', label: 'Soft Pull', icon: 'user-check', role: 'staff' },
+  { to: '/bank-network', label: 'Bank Network', icon: 'shield-check', role: 'manager' },
+  { to: '/applications', label: 'Applications', icon: 'file', role: 'staff' },
+  { to: '/billing', label: 'Billing', icon: 'credit-card', role: 'owner' },
+  { to: '/qr-code', label: 'QR Code', icon: 'qr-code', role: 'manager' },
+  { to: '/users', label: 'Users', icon: 'users', role: 'owner' },
 ]
 
 const ADMIN_ITEMS = [
@@ -74,7 +77,7 @@ function Sidebar() {
       </div>
 
       <nav className="sidebar-nav">
-        {NAV_ITEMS.map((item) => (
+        {NAV_ITEMS.filter((item) => hasRole(user, item.role)).map((item) => (
           <SidebarLink key={item.to} item={item} />
         ))}
         {isAdmin && (

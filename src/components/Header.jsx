@@ -1,8 +1,10 @@
 import './Header.css'
 import Icon from './Icon'
+import { roleLabel } from '../utils/roles'
 
 function Header({ user, onLogout }) {
-  const initials = user.name
+  const displayName = user.name || user.email || ''
+  const initials = displayName
     .split(' ')
     .map((part) => part[0])
     .join('')
@@ -16,8 +18,10 @@ function Header({ user, onLogout }) {
             {initials}
           </span>
           <div>
-            <p className="app-header-user-name">{user.name}</p>
-            <p className="app-header-user-org">{user.dealership_name}</p>
+            <p className="app-header-user-name">{displayName}</p>
+            <p className="app-header-user-org">
+              {user.dealership_name} · {roleLabel(user.role)}
+            </p>
           </div>
         </div>
         <button type="button" className="icon-button" aria-label="Log out" onClick={onLogout}>

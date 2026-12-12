@@ -1,7 +1,11 @@
 import { ApiError } from '../api/client'
 
+export const NOT_ALLOWED = "You don't have access to this. Ask your dealership's owner if you need it."
+
 export function friendlyError(err) {
-  return err instanceof ApiError ? err.message : 'Unable to reach the server. Is the backend running?'
+  if (!(err instanceof ApiError)) return 'Unable to reach the server. Is the backend running?'
+  // 403: signed in, but this user's role can't do it (dealer-hub checks every request)
+  return err.status === 403 ? NOT_ALLOWED : err.message
 }
 
 export function formatDate(value) {

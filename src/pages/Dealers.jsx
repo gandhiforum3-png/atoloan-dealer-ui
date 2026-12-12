@@ -58,7 +58,7 @@ function DealerFormModal({ mode, dealer, isSelf, onClose, onSaved }) {
         />
 
         <label className="field-label" htmlFor="name">
-          Contact Name
+          Owner Name
         </label>
         <input id="name" className="field-input" value={form.name} onChange={handleChange('name')} required />
 
@@ -155,6 +155,12 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
       <td>
         <p className="applications-name">{dealer.name}</p>
         <p className="applications-subtext">{dealer.email}</p>
+        {/* Several users per dealership (step 5a): name and email are the owner's */}
+        {typeof dealer.user_count === 'number' && (
+          <p className="applications-subtext">
+            {dealer.user_count} {dealer.user_count === 1 ? 'user' : 'users'}
+          </p>
+        )}
       </td>
       <td>
         <div className="dealers-badges">
@@ -315,7 +321,7 @@ function Dealers() {
               <thead>
                 <tr>
                   <th scope="col">Dealer</th>
-                  <th scope="col">Contact</th>
+                  <th scope="col">Owner</th>
                   <th scope="col">Access</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Last Login</th>

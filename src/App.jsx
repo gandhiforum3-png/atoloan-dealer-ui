@@ -10,10 +10,12 @@ import BillingCheckout from './pages/BillingCheckout'
 import QRCode from './pages/QRCode'
 import ChangePassword from './pages/ChangePassword'
 import Dealers from './pages/Dealers'
+import Users from './pages/Users'
 import AdminLenders from './pages/admin/AdminLenders'
 import AdminApplications from './pages/admin/AdminApplications'
 import AdminCustomers from './pages/admin/AdminCustomers'
 import { useAuth } from './context/useAuth'
+import { hasRole } from './utils/roles'
 
 function RequireAuth() {
   const { status, user } = useAuth()
@@ -40,6 +42,13 @@ function RequireAdmin() {
   return user?.is_admin ? <Outlet /> : <Navigate to="/dashboard" replace />
 }
 
+// Same idea for the dealership roles (owner > manager > staff): dealer-hub answers 403
+// to anyone below the route's role.
+function RequireRole({ role }) {
+  const { user } = useAuth()
+  return hasRole(user, role) ? <Outlet /> : <Navigate to="/dashboard" replace />
+}
+
 function App() {
   return (
     <Routes>
@@ -50,11 +59,16 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/soft-pull" element={<SoftPull />} />
-          <Route path="/bank-network" element={<BankNetwork />} />
           <Route path="/applications" element={<Applications />} />
-          <Route path="/billing" element={<Billing />} />
-          <Route path="/billing/checkout" element={<BillingCheckout />} />
-          <Route path="/qr-code" element={<QRCode />} />
+          <Route element={<RequireRole role="manager" />}>
+            <Route path="/bank-network" element={<BankNetwork />} />
+            <Route path="/qr-code" element={<QRCode />} />
+          </Route>
+          <Route element={<RequireRole role="owner" />}>
+            <Route path="/billing" element={<Billing />} />
+            <Route path="/billing/checkout" element={<BillingCheckout />} />
+            <Route path="/users" element={<Users />} />
+          </Route>
           <Route element={<RequireAdmin />}>
             <Route path="/admin/lenders" element={<AdminLenders />} />
             <Route path="/admin/dealers" element={<Dealers />} />
