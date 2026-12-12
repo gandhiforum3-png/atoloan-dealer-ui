@@ -129,3 +129,13 @@
 .dealers-field-hint--block {
   margin: -8px 0 20px;
 }
+
+/* Users page (dealership users, step 5a) */
+.users-role-select {
+  margin-bottom: 0;
+  min-width: 120px;
+}
+
+.users-action-error {
+  margin-top: 16px;
+}
