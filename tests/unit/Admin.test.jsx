@@ -35,6 +35,7 @@ vi.mock('../../src/api/dealers', () => ({
   createDealer: vi.fn(),
   updateDealer: vi.fn(),
   resetDealerPassword: vi.fn(),
+  resetOwnerPasskeys: vi.fn(),
 }))
 
 const DEALER = {

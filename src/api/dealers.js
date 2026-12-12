@@ -24,3 +24,8 @@ export function resetDealerPassword(dealerId) {
     method: 'POST',
   })
 }
+
+// Admins: deletes the dealership owner's passkeys (the oldest owner); 503 when it couldn't be done
+export function resetOwnerPasskeys(dealerId) {
+  return apiFetch(`/admin/dealers/${encodeURIComponent(dealerId)}/reset-passkeys`, { method: 'POST' })
+}
