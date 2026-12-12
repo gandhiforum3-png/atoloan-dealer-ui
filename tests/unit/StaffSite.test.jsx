@@ -119,9 +119,9 @@ describe('Staff page', () => {
     await screen.findByText('Ben')
     expect(within(row('Ana')).getByText('(you)')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Deactivate Ana' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Reset passkey for Ana' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reset sign-in for Ana' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Deactivate Ben' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reset passkey for Ben' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset sign-in for Ben' })).toBeInTheDocument()
   })
 
   it('invites a staff member and says where the link went', async () => {
@@ -181,14 +181,14 @@ describe('Staff page', () => {
     expect(within(row('Ben')).getByText('Active')).toBeInTheDocument()
   })
 
-  it('resets a passkey after confirming: invite pending, and says a new link went out', async () => {
+  it('resets a sign-in after confirming: invite pending, and says a new link went out', async () => {
     vi.mocked(resetStaffPasskey).mockResolvedValue(null)
     const user = userEvent.setup()
     renderStaffApp('/staff')
-    await user.click(await screen.findByRole('button', { name: 'Reset passkey for Ben' }))
+    await user.click(await screen.findByRole('button', { name: 'Reset sign-in for Ben' }))
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveTextContent(/removes .*passkeys, signs them out everywhere and emails them a new invite link/)
-    await user.click(within(dialog).getByRole('button', { name: 'Reset Passkey' }))
+    expect(dialog).toHaveTextContent(/clears .*password, removes their\s+passkeys, signs them out everywhere and emails them a new invite link/)
+    await user.click(within(dialog).getByRole('button', { name: 'Reset Sign-in' }))
 
     expect(resetStaffPasskey).toHaveBeenCalledWith('STF-000002')
     expect(await within(row('Ben')).findByText('Invite pending')).toBeInTheDocument()

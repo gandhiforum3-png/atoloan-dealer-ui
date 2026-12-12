@@ -8,8 +8,8 @@ import { useAuth } from '../../context/useAuth'
 import { formatDate, friendlyError } from '../../utils/format'
 import '../../pages/Dealers.css'
 
-// Atoloan staff accounts (atoloans-auth). Staff sign in with a passkey only: a new member
-// gets an emailed invite link (single use, 72 hours) to register one.
+// Atoloan staff accounts (atoloans-auth). Staff sign in with a password, then a passkey: a
+// new member gets an emailed invite link (single use, 72 hours) to set up both.
 
 function InviteModal({ onClose, onInvited }) {
   const [form, setForm] = useState({ email: '', name: '' })
@@ -56,7 +56,7 @@ function InviteModal({ onClose, onInvited }) {
           required
         />
         <p className="dealers-field-hint dealers-field-hint--block">
-          They&apos;ll get an email with a link to register a passkey. It works once, for 72 hours.
+          They&apos;ll get an email with a link to choose a password and create a passkey. It works once, for 72 hours.
         </p>
         <div className="modal-actions">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
@@ -95,8 +95,8 @@ function StaffRow({ member, isSelf, onDeactivate, onActivate, onReset }) {
             <button
               type="button"
               className="dealers-icon-btn"
-              title="Reset passkey"
-              aria-label={`Reset passkey for ${label}`}
+              title="Reset sign-in"
+              aria-label={`Reset sign-in for ${label}`}
               onClick={() => onReset(member)}
             >
               <Icon name="shield-check" />
@@ -159,7 +159,7 @@ function Staff() {
       <div className="page-header">
         <div>
           <h1>Staff</h1>
-          <p>Atoloan staff who can use this site. Each signs in with their own passkey.</p>
+          <p>Atoloan staff who can use this site. Each signs in with their own password and passkey.</p>
         </div>
         <div className="page-header-actions">
           <button type="button" className="btn btn-primary" onClick={() => setModal({ type: 'invite' })}>
@@ -192,7 +192,7 @@ function Staff() {
                 <tr>
                   <th scope="col">Name</th>
                   <th scope="col">Email</th>
-                  <th scope="col">Passkey</th>
+                  <th scope="col">Sign-in</th>
                   <th scope="col">Last Sign-in</th>
                   <th scope="col">Status</th>
                   <th scope="col">
@@ -257,14 +257,14 @@ function Staff() {
           }}
         >
           <p>
-            <strong>{modal.member.name || modal.member.email}</strong> can sign in again with their passkey.
+            <strong>{modal.member.name || modal.member.email}</strong> can sign in again with their password and passkey.
           </p>
         </ConfirmModal>
       )}
       {modal?.type === 'reset' && (
         <ConfirmModal
-          title="Reset Passkey"
-          confirmLabel="Reset Passkey"
+          title="Reset Sign-in"
+          confirmLabel="Reset Sign-in"
           busyLabel="Resetting…"
           tone="danger"
           onClose={close}
@@ -276,8 +276,8 @@ function Staff() {
           }}
         >
           <p>
-            This removes <strong>{modal.member.name || modal.member.email}</strong>&apos;s passkeys, signs them out
-            everywhere and emails them a new invite link to register one.
+            This clears <strong>{modal.member.name || modal.member.email}</strong>&apos;s password, removes their
+            passkeys, signs them out everywhere and emails them a new invite link to set up both again.
           </p>
         </ConfirmModal>
       )}
