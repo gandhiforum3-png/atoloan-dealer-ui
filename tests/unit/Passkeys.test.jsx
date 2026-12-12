@@ -216,9 +216,11 @@ describe('admin Dealers page: the owner’s passkey', () => {
 })
 
 describe('sign-in page', () => {
-  it('points to the reset on the sign-in page', async () => {
+  it('points to the reset on the sign-in page when it stays (back from the sign-in form)', async () => {
     vi.mocked(getCurrentUser).mockRejectedValue(new ApiError('Not authenticated', 401))
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now()))
     renderApp('/login')
     expect(await screen.findByText(/Use ‘Forgot password\?’ on the sign-in page/)).toBeInTheDocument()
+    window.sessionStorage.clear()
   })
 })

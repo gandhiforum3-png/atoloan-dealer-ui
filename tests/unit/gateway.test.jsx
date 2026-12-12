@@ -50,6 +50,7 @@ beforeEach(() => {
   assign = vi.spyOn(browser, 'assign').mockImplementation(() => {})
 })
 afterEach(() => {
+  window.sessionStorage.clear()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -61,23 +62,41 @@ describe('dealer sign-in through the gateway', () => {
     expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login`)}`)
   })
 
-  it('the login page offers a button to the sign-in pages, never a password form', async () => {
+  it('signed out, /login goes straight to the sign-in form, never a password form here', async () => {
     stubApi(null)
-    const user = userEvent.setup()
     renderApp('/dashboard')
 
-    const button = await screen.findByRole('button', { name: 'Sign In to Dashboard' })
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(gatewaySignInUrl()))
+    expect(assign).toHaveBeenCalledTimes(1)
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
-    expect(assign).not.toHaveBeenCalled() // never automatic: a broken cookie would loop
+  })
+
+  it('back signed out right after that: stays, with a button, instead of bouncing or looping', async () => {
+    stubApi(null)
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 5000))
+    const user = userEvent.setup()
+    renderApp('/login')
+
+    const button = await screen.findByRole('button', { name: 'Sign In to Dashboard' })
+    expect(assign).not.toHaveBeenCalled()
     await user.click(button)
     expect(assign).toHaveBeenCalledWith(gatewaySignInUrl())
   })
 
+  it('an old attempt does not hold the page back', async () => {
+    stubApi(null)
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 3 * 60 * 1000))
+    renderApp('/login')
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(gatewaySignInUrl()))
+  })
+
   it('a signed-in dealer goes straight to the dashboard', async () => {
     stubApi(MOCK_USER)
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now()))
     renderApp('/login')
     expect(await screen.findByText('Hello, Andrew')).toBeInTheDocument()
     expect(assign).not.toHaveBeenCalled()
+    expect(window.sessionStorage.getItem('atoloans.signInStarted')).toBeNull()
   })
 
   it('signs out through the gateway, without calling the API', async () => {
