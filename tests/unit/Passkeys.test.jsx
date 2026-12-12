@@ -3,17 +3,24 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../../src/App'
+import AdminApp from '../../src/admin/AdminApp'
+import { getCurrentStaff } from '../../src/api/staff'
 import { AuthProvider } from '../../src/context/AuthContext'
 import { getCurrentUser } from '../../src/api/auth'
 import { getMyApplications, getMyApplicationsSummary } from '../../src/api/applications'
 import { listUsers, resetUserPasskeys } from '../../src/api/users'
 import { listDealers, resetOwnerPasskeys } from '../../src/api/dealers'
+import { listLenders } from '../../src/api/admin'
 import { ApiError } from '../../src/api/client'
 import { passkeyStatus } from '../../src/utils/passkeys'
 import { formatDate } from '../../src/utils/format'
 
 vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
 vi.mock('../../src/api/applications', () => ({ getMyApplications: vi.fn(), getMyApplicationsSummary: vi.fn() }))
+vi.mock('../../src/api/staff', () => ({
+  getCurrentStaff: vi.fn(), listStaff: vi.fn(), inviteStaff: vi.fn(), updateStaff: vi.fn(), resetStaffPasskey: vi.fn(),
+}))
+vi.mock('../../src/api/admin', () => ({ listLenders: vi.fn() }))
 vi.mock('../../src/api/users', () => ({
   listUsers: vi.fn(),
   createUser: vi.fn(),
@@ -39,7 +46,6 @@ const OWNER = {
   name: 'Andrew Miller',
   dealership_name: 'Westside Auto Group',
   role: 'owner',
-  is_admin: false,
   must_change_password: false,
 }
 const member = (id, name, passkeys, deadline) => ({
@@ -66,6 +72,17 @@ function renderApp(path) {
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
         <App />
+      </AuthProvider>
+    </MemoryRouter>
+  )
+}
+
+// The staff site (VITE_SITE=admin): AdminApp, signed in through /admin/me
+function renderStaffApp(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider loadUser={getCurrentStaff}>
+        <AdminApp />
       </AuthProvider>
     </MemoryRouter>
   )
@@ -149,7 +166,6 @@ describe('admin Dealers page: the owner’s passkey', () => {
     email: `owner@${id.toLowerCase()}.example`,
     name: `Owner of ${dealership_name}`,
     dealership_name,
-    is_admin: false,
     is_active: true,
     must_change_password: false,
     created_at: '2026-01-01T00:00:00Z',
@@ -160,7 +176,8 @@ describe('admin Dealers page: the owner’s passkey', () => {
   })
 
   beforeEach(() => {
-    vi.mocked(getCurrentUser).mockResolvedValue({ ...OWNER, is_admin: true })
+    vi.mocked(getCurrentStaff).mockResolvedValue({ staff_id: 'STF-000001', email: 'ana@atoloans.com', name: 'Ana Staff' })
+    vi.mocked(listLenders).mockResolvedValue([])
     vi.mocked(listDealers).mockResolvedValue([
       dealer('DLR-000010', 'Alpha Motors', 1, null),
       dealer('DLR-000011', 'Beta Cars', 0, PAST),
@@ -169,7 +186,7 @@ describe('admin Dealers page: the owner’s passkey', () => {
   })
 
   it('shows the owner’s passkey status and offers a reset when there is one', async () => {
-    renderApp('/admin/dealers')
+    renderStaffApp('/dealers')
     await screen.findByText('Alpha Motors')
     expect(within(row('Alpha Motors')).getByText('Set up')).toBeInTheDocument()
     expect(within(row('Beta Cars')).getByText('Overdue')).toBeInTheDocument()
@@ -181,7 +198,7 @@ describe('admin Dealers page: the owner’s passkey', () => {
   it('resets the owner’s passkey after confirming', async () => {
     vi.mocked(resetOwnerPasskeys).mockResolvedValue(null)
     const user = userEvent.setup()
-    renderApp('/admin/dealers')
+    renderStaffApp('/dealers')
     await user.click(await screen.findByRole('button', { name: "Reset owner's passkey for Alpha Motors" }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset Passkey' }))
     expect(resetOwnerPasskeys).toHaveBeenCalledWith('DLR-000010')
@@ -191,7 +208,7 @@ describe('admin Dealers page: the owner’s passkey', () => {
   it('shows a 503 in the dialog', async () => {
     vi.mocked(resetOwnerPasskeys).mockRejectedValue(new ApiError('passkey reset unavailable, try again shortly', 503))
     const user = userEvent.setup()
-    renderApp('/admin/dealers')
+    renderStaffApp('/dealers')
     await user.click(await screen.findByRole('button', { name: "Reset owner's passkey for Alpha Motors" }))
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reset Passkey' }))
     expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('passkey reset unavailable')

@@ -1,28 +1,26 @@
 import { useEffect, useState } from 'react'
-import { createDealer, listDealers, resetDealerPassword, resetOwnerPasskeys, updateDealer } from '../api/dealers'
-import ConfirmModal from '../components/ConfirmModal'
-import PasskeyStatus from '../components/PasskeyStatus'
-import Modal from '../components/Modal'
-import StatusBadge from '../components/StatusBadge'
-import { useAuth } from '../context/useAuth'
-import { formatDate, friendlyError } from '../utils/format'
-import './Dealers.css'
-import Icon from '../components/Icon'
+import { createDealer, listDealers, resetDealerPassword, resetOwnerPasskeys, updateDealer } from '../../api/dealers'
+import ConfirmModal from '../../components/ConfirmModal'
+import PasskeyStatus from '../../components/PasskeyStatus'
+import Modal from '../../components/Modal'
+import StatusBadge from '../../components/StatusBadge'
+import { formatDate, friendlyError } from '../../utils/format'
+import '../../pages/Dealers.css'
+import Icon from '../../components/Icon'
 
-const EMPTY_FORM = { name: '', dealership_name: '', email: '', is_admin: false }
+const EMPTY_FORM = { name: '', dealership_name: '', email: '' }
 
-function DealerFormModal({ mode, dealer, isSelf, onClose, onSaved }) {
+function DealerFormModal({ mode, dealer, onClose, onSaved }) {
   const [form, setForm] = useState(
     mode === 'edit'
-      ? { name: dealer.name, dealership_name: dealer.dealership_name, email: dealer.email, is_admin: dealer.is_admin }
+      ? { name: dealer.name, dealership_name: dealer.dealership_name, email: dealer.email }
       : EMPTY_FORM
   )
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
 
   function handleChange(field) {
-    return (event) =>
-      setForm((prev) => ({ ...prev, [field]: event.target.type === 'checkbox' ? event.target.checked : event.target.value }))
+    return (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }))
   }
 
   async function handleSubmit(event) {
@@ -75,18 +73,6 @@ function DealerFormModal({ mode, dealer, isSelf, onClose, onSaved }) {
           autoComplete="off"
           required
         />
-
-        <label className="checkbox-label dealers-admin-toggle">
-          <input type="checkbox" checked={form.is_admin} onChange={handleChange('is_admin')} disabled={isSelf} />
-          <span>
-            <strong>Atoloan administrator</strong>
-            <span className="dealers-field-hint">
-              {isSelf
-                ? "You can't remove your own admin access — ask another administrator."
-                : 'Can manage dealers, approve lenders and see every application.'}
-            </span>
-          </span>
-        </label>
 
         {mode === 'add' && (
           <p className="dealers-field-hint dealers-field-hint--block">
@@ -142,15 +128,12 @@ function TemporaryPasswordModal({ title, dealer, password, onClose }) {
   )
 }
 
-function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPassword, onResetPasskeys }) {
+function DealerRow({ dealer, onEdit, onDeactivate, onActivate, onResetPassword, onResetPasskeys }) {
   const label = dealer.dealership_name
   return (
     <tr className="dealers-row">
       <td>
-        <p className="applications-name">
-          {dealer.dealership_name}
-          {isSelf && <span className="dealers-you"> (you)</span>}
-        </p>
+        <p className="applications-name">{dealer.dealership_name}</p>
         <p className="applications-subtext">{dealer.dealer_id}</p>
       </td>
       <td>
@@ -170,7 +153,6 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
       <td>
         <div className="dealers-badges">
           <StatusBadge status={dealer.is_active ? 'Active' : 'Inactive'} />
-          {dealer.is_admin && <StatusBadge status="Admin" />}
         </div>
       </td>
       <td>{formatDate(dealer.created_at)}</td>
@@ -213,10 +195,9 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
             <button
               type="button"
               className="dealers-icon-btn dealers-icon-btn--danger"
-              title={isSelf ? "You can't deactivate your own account" : 'Deactivate'}
+              title="Deactivate"
               aria-label={`Deactivate ${label}`}
               onClick={() => onDeactivate(dealer)}
-              disabled={isSelf}
             >
               <Icon name="ban" />
             </button>
@@ -238,7 +219,6 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
 }
 
 function Dealers() {
-  const { user } = useAuth()
   const [dealers, setDealers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -288,7 +268,7 @@ function Dealers() {
       <div className="page-header">
         <div>
           <h1>Dealer Management</h1>
-          <p>Onboard new dealerships, manage access, and decide who can administer Atoloan.</p>
+          <p>Onboard new dealerships and manage their owners&apos; access.</p>
         </div>
         <div className="page-header-actions">
           <button type="button" className="btn btn-primary" onClick={() => setModal({ type: 'add' })}>
@@ -351,7 +331,6 @@ function Dealers() {
                   <DealerRow
                     key={dealer.dealer_id}
                     dealer={dealer}
-                    isSelf={dealer.dealer_id === user.dealer_id}
                     onEdit={(d) => setModal({ type: 'edit', dealer: d })}
                     onDeactivate={(d) => setModal({ type: 'deactivate', dealer: d })}
                     onActivate={(d) => setModal({ type: 'reactivate', dealer: d })}
@@ -379,7 +358,6 @@ function Dealers() {
         <DealerFormModal
           mode="edit"
           dealer={modal.dealer}
-          isSelf={modal.dealer.dealer_id === user.dealer_id}
           onClose={close}
           onSaved={(saved) => {
             upsertDealer(saved)

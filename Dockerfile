@@ -6,6 +6,10 @@ RUN npm ci
 COPY . .
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+# dealer: Dealer Hub (dealer.<domain>, API dealer-api.<domain>)
+# admin:  the staff site (admin.<domain>, API admin-api.<domain>)
+ARG VITE_SITE=dealer
+ENV VITE_SITE=$VITE_SITE
 RUN npm run build
 
 # Stage 2: Serve

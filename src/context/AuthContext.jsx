@@ -3,7 +3,8 @@ import { changePassword as changePasswordRequest, getCurrentUser, logout as logo
 import { setUnauthorizedHandler } from '../api/client'
 import { AuthContext } from './auth-context'
 
-export function AuthProvider({ children }) {
+// `loadUser`: GET /auth/me on Dealer Hub, GET /admin/me on the staff site
+export function AuthProvider({ children, loadUser = getCurrentUser }) {
   const [user, setUser] = useState(null)
   const [status, setStatus] = useState('loading') // loading | authenticated | anonymous
 
@@ -17,7 +18,7 @@ export function AuthProvider({ children }) {
       setStatus('anonymous')
     })
 
-    getCurrentUser()
+    loadUser()
       .then((data) => {
         if (cancelled) return
         setUser(data)
@@ -32,7 +33,7 @@ export function AuthProvider({ children }) {
       cancelled = true
       setUnauthorizedHandler(null)
     }
-  }, [])
+  }, [loadUser])
 
   // A new password ends every sign-in, this browser's too: sign in again with it
   const changePassword = useCallback(async (currentPassword, newPassword) => {

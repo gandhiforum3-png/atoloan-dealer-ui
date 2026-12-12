@@ -1,9 +1,6 @@
-import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { listLenders } from '../api/admin'
 import { useAuth } from '../context/useAuth'
 import { hasRole } from '../utils/roles'
-import { LENDERS_CHANGED_EVENT } from '../pages/admin/AdminLenders'
 import BrandMark from './BrandMark'
 import './Sidebar.css'
 import Icon from './Icon'
@@ -22,36 +19,7 @@ const NAV_ITEMS = [
   { to: '/users', label: 'Users', icon: 'users', role: 'owner' },
 ]
 
-const ADMIN_ITEMS = [
-  { to: '/admin/lenders', label: 'Lender Approvals', icon: 'bank', badge: 'pendingLenders' },
-  { to: '/admin/dealers', label: 'Dealers', icon: 'user-cog' },
-  { to: '/admin/applications', label: 'All Applications', icon: 'folder-open' },
-  { to: '/admin/customers', label: 'Customers', icon: 'users' },
-]
-
-// Pending-lender count for the admin badge; refreshed when the lender queue changes.
-function usePendingLenderCount(enabled) {
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!enabled) return undefined
-    let cancelled = false
-    const refresh = () =>
-      listLenders()
-        .then((lenders) => !cancelled && setCount(lenders.filter((l) => l.approval_status === 'pending').length))
-        .catch(() => {}) // a missing badge must never break navigation
-    refresh()
-    window.addEventListener(LENDERS_CHANGED_EVENT, refresh)
-    return () => {
-      cancelled = true
-      window.removeEventListener(LENDERS_CHANGED_EVENT, refresh)
-    }
-  }, [enabled])
-
-  return count
-}
-
-function SidebarLink({ item, badge }) {
+export function SidebarLink({ item, badge = 0 }) {
   return (
     <NavLink to={item.to} className={({ isActive }) => `sidebar-link${isActive ? ' sidebar-link--active' : ''}`}>
       <Icon name={item.icon} />
@@ -67,8 +35,6 @@ function SidebarLink({ item, badge }) {
 
 function Sidebar() {
   const { user } = useAuth()
-  const isAdmin = Boolean(user?.is_admin)
-  const pendingLenders = usePendingLenderCount(isAdmin)
 
   return (
     <aside className="sidebar">
@@ -80,16 +46,6 @@ function Sidebar() {
         {NAV_ITEMS.filter((item) => hasRole(user, item.role)).map((item) => (
           <SidebarLink key={item.to} item={item} />
         ))}
-        {isAdmin && (
-          <>
-            <p className="sidebar-section-label" id="sidebar-admin-label">
-              Atoloan Admin
-            </p>
-            {ADMIN_ITEMS.map((item) => (
-              <SidebarLink key={item.to} item={item} badge={item.badge === 'pendingLenders' ? pendingLenders : 0} />
-            ))}
-          </>
-        )}
         {CUSTOMER_SITE_URL && (
           <a
             href={CUSTOMER_SITE_URL}
