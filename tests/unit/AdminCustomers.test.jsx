@@ -2,15 +2,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import App from '../../src/App'
+import AdminApp from '../../src/admin/AdminApp'
 import { AuthProvider } from '../../src/context/AuthContext'
-import { getCurrentUser } from '../../src/api/auth'
+import { getCurrentStaff } from '../../src/api/staff'
 import { listLenders } from '../../src/api/admin'
 import { closeCustomer, getCustomer, listCustomers, setCustomerStatus, updateCustomer } from '../../src/api/customers'
 import { validateZip } from '../../src/api/zip'
 
 vi.mock('../../src/api/auth', () => ({ getCurrentUser: vi.fn(), logout: vi.fn(), changePassword: vi.fn() }))
-vi.mock('../../src/api/applications', () => ({ getMyApplications: vi.fn(), getMyApplicationsSummary: vi.fn() }))
+vi.mock('../../src/api/staff', () => ({
+  getCurrentStaff: vi.fn(), listStaff: vi.fn(), inviteStaff: vi.fn(), updateStaff: vi.fn(), resetStaffPasskey: vi.fn(),
+}))
 vi.mock('../../src/api/admin', () => ({
   listLenders: vi.fn(), getLender: vi.fn(), setLenderApproval: vi.fn(), rejectLender: vi.fn(),
   listAllApplications: vi.fn(), getAllApplicationsSummary: vi.fn(),
@@ -20,7 +22,7 @@ vi.mock('../../src/api/customers', () => ({
   listCustomers: vi.fn(), getCustomer: vi.fn(), updateCustomer: vi.fn(), setCustomerStatus: vi.fn(), closeCustomer: vi.fn(),
 }))
 
-const ADMIN = { dealer_id: 'DLR-000001', email: 'admin@atoloans.com', name: 'Ana', dealership_name: 'ATO', is_admin: true, must_change_password: false }
+const STAFF = { staff_id: 'STF-000001', email: 'ana@atoloans.com', name: 'Ana Staff' }
 const JANE = {
   id: 7, email: 'jane@example.com', first_name: 'Jane', last_name: 'Doe', phone_number: '4155550100', status: 'active',
   created_at: '2026-09-01T12:00:00Z', last_login_at: '2026-10-05T12:00:00Z', applications: 1,
@@ -35,9 +37,9 @@ const JANE_DETAIL = {
 
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={['/admin/customers']}>
-      <AuthProvider>
-        <App />
+    <MemoryRouter initialEntries={['/customers']}>
+      <AuthProvider loadUser={getCurrentStaff}>
+        <AdminApp />
       </AuthProvider>
     </MemoryRouter>
   )
@@ -50,7 +52,7 @@ async function openJane(user) {
 
 describe('admin customers', () => {
   beforeEach(() => {
-    vi.mocked(getCurrentUser).mockResolvedValue(ADMIN)
+    vi.mocked(getCurrentStaff).mockResolvedValue(STAFF)
     vi.mocked(listLenders).mockResolvedValue([])
     vi.mocked(listCustomers).mockResolvedValue({ customers: [JANE], total: 1 })
     vi.mocked(getCustomer).mockResolvedValue(JANE_DETAIL)
@@ -208,8 +210,8 @@ describe('admin customers', () => {
     expect(await screen.findByText('Jane Doe')).toBeInTheDocument()
   })
 
-  it('appears in the admin sidebar', async () => {
+  it('appears in the staff sidebar', async () => {
     renderPage()
-    expect(await screen.findByRole('link', { name: /Customers/ })).toHaveAttribute('href', '/admin/customers')
+    expect(await screen.findByRole('link', { name: /Customers/ })).toHaveAttribute('href', '/customers')
   })
 })

@@ -1,12 +1,13 @@
-// Dealers sign in at auth.<domain>, through the gateway (oauth2-proxy) on dealer-api.<domain>.
-// It keeps the session and adds the dealer's access token to every API call; this site
-// never sees a password. Locally there is no gateway: see the README.
+// People sign in at auth.<domain>, through their site's gateway (oauth2-proxy) on its API host:
+// dealer-api.<domain> for Dealer Hub, admin-api.<domain> for the staff site (VITE_API_URL).
+// It keeps the session and adds the access token to every API call; this site never sees a
+// password or a passkey. Locally there is no gateway: see the README.
 
 const apiUrl = () => import.meta.env.VITE_API_URL ?? ''
 
 // The gateway only sends people back to this site (whitelist_domains)
-export function gatewaySignInUrl() {
-  return `${apiUrl()}/oauth2/start?rd=${encodeURIComponent(`${window.location.origin}/dashboard`)}`
+export function gatewaySignInUrl(next = '/dashboard') {
+  return `${apiUrl()}/oauth2/start?rd=${encodeURIComponent(`${window.location.origin}${next}`)}`
 }
 
 // Ends the gateway session and the sign-in session at auth.<domain>

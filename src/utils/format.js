@@ -1,6 +1,9 @@
 import { ApiError } from '../api/client'
 
-export const NOT_ALLOWED = "You don't have access to this. Ask your dealership's owner if you need it."
+export const NOT_ALLOWED =
+  import.meta.env.VITE_SITE === 'admin'
+    ? "You don't have access to this."
+    : "You don't have access to this. Ask your dealership's owner if you need it."
 
 export function friendlyError(err) {
   if (!(err instanceof ApiError)) return 'Unable to reach the server. Is the backend running?'

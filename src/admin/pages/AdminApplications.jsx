@@ -5,7 +5,7 @@ import ApplicationsTable from '../../components/ApplicationsTable'
 import LoadMore from '../../components/LoadMore'
 import StatCard from '../../components/StatCard'
 import usePagedApplications from '../../hooks/usePagedApplications'
-import '../Applications.css'
+import '../../pages/Applications.css'
 import './Admin.css'
 import Icon from '../../components/Icon'
 

@@ -4,7 +4,7 @@ import Modal from '../../components/Modal'
 import RateSheetReview from '../../components/RateSheetReview'
 import StatusBadge from '../../components/StatusBadge'
 import { formatDate, friendlyError } from '../../utils/format'
-import '../Applications.css'
+import '../../pages/Applications.css'
 import './Admin.css'
 import Icon from '../../components/Icon'
 

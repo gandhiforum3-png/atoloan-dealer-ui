@@ -2,7 +2,8 @@ import './Header.css'
 import Icon from './Icon'
 import { roleLabel } from '../utils/roles'
 
-function Header({ user, onLogout }) {
+// `subtitle`: what the person is here ("<dealership> · <role>", or "Atoloan staff")
+function Header({ user, subtitle, onLogout }) {
   const displayName = user.name || user.email || ''
   const initials = displayName
     .split(' ')
@@ -19,9 +20,7 @@ function Header({ user, onLogout }) {
           </span>
           <div>
             <p className="app-header-user-name">{displayName}</p>
-            <p className="app-header-user-org">
-              {user.dealership_name} · {roleLabel(user.role)}
-            </p>
+            <p className="app-header-user-org">{subtitle ?? `${user.dealership_name} · ${roleLabel(user.role)}`}</p>
           </div>
         </div>
         <button type="button" className="icon-button" aria-label="Log out" onClick={onLogout}>

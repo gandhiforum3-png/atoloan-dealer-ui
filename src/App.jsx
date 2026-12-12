@@ -9,11 +9,7 @@ import Billing from './pages/Billing'
 import BillingCheckout from './pages/BillingCheckout'
 import QRCode from './pages/QRCode'
 import ChangePassword from './pages/ChangePassword'
-import Dealers from './pages/Dealers'
 import Users from './pages/Users'
-import AdminLenders from './pages/admin/AdminLenders'
-import AdminApplications from './pages/admin/AdminApplications'
-import AdminCustomers from './pages/admin/AdminCustomers'
 import { useAuth } from './context/useAuth'
 import { hasRole } from './utils/roles'
 
@@ -35,13 +31,6 @@ function RequireAuth() {
   return <Outlet />
 }
 
-// Admin rights are enforced by the API on every request; this only keeps
-// non-admins from landing on pages that would just show 403s.
-function RequireAdmin() {
-  const { user } = useAuth()
-  return user?.is_admin ? <Outlet /> : <Navigate to="/dashboard" replace />
-}
-
 // Same idea for the dealership roles (owner > manager > staff): dealer-hub answers 403
 // to anyone below the route's role.
 function RequireRole({ role }) {
@@ -49,6 +38,7 @@ function RequireRole({ role }) {
   return hasRole(user, role) ? <Outlet /> : <Navigate to="/dashboard" replace />
 }
 
+// Dealer Hub (VITE_SITE=dealer). Atoloan staff have their own site: src/admin/AdminApp.jsx
 function App() {
   return (
     <Routes>
@@ -68,12 +58,6 @@ function App() {
             <Route path="/billing" element={<Billing />} />
             <Route path="/billing/checkout" element={<BillingCheckout />} />
             <Route path="/users" element={<Users />} />
-          </Route>
-          <Route element={<RequireAdmin />}>
-            <Route path="/admin/lenders" element={<AdminLenders />} />
-            <Route path="/admin/dealers" element={<Dealers />} />
-            <Route path="/admin/applications" element={<AdminApplications />} />
-            <Route path="/admin/customers" element={<AdminCustomers />} />
           </Route>
         </Route>
       </Route>

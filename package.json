@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "VITE_SITE=admin vite --port 5176",
     "build": "vite build",
+    "build:admin": "VITE_SITE=admin vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test:unit": "vitest run --passWithNoTests",

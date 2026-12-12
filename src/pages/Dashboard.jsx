@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StatCard from '../components/StatCard'
-import { listLenders } from '../api/admin'
 import { getMyApplications, getMyApplicationsSummary } from '../api/applications'
 import { useAuth } from '../context/useAuth'
 import { friendlyError } from '../utils/format'
@@ -18,7 +17,6 @@ function Dashboard() {
   const [summary, setSummary] = useState(null)
   const [recent, setRecent] = useState(null)
   const [error, setError] = useState(null)
-  const [pendingLenders, setPendingLenders] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -34,17 +32,6 @@ function Dashboard() {
       cancelled = true
     }
   }, [])
-
-  useEffect(() => {
-    if (!user.is_admin) return undefined
-    let cancelled = false
-    listLenders()
-      .then((lenders) => !cancelled && setPendingLenders(lenders.filter((l) => l.approval_status === 'pending').length))
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [user.is_admin])
 
   const stats = [
     { label: 'Total Applications', value: summary?.total },
@@ -67,21 +54,6 @@ function Dashboard() {
           </Link>
         </div>
       </div>
-
-      {pendingLenders > 0 && (
-        <div className="admin-callout" role="status">
-          <Icon name="bank" />
-          <p>
-            <strong>
-              {pendingLenders} lender{pendingLenders === 1 ? '' : 's'} awaiting approval.
-            </strong>{' '}
-            Customers aren&apos;t matched to them until you review the rate sheet.
-          </p>
-          <Link to="/admin/lenders" className="btn btn-dark">
-            Review now
-          </Link>
-        </div>
-      )}
 
       <div className="dashboard-overview">
         <div className="stats-grid">

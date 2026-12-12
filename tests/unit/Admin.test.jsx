@@ -3,11 +3,17 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../../src/App'
+import AdminApp from '../../src/admin/AdminApp'
+import { getCurrentStaff } from '../../src/api/staff'
 import { AuthProvider } from '../../src/context/AuthContext'
 import { getCurrentUser } from '../../src/api/auth'
 import { getAllApplicationsSummary, getLender, listAllApplications, listLenders, setLenderApproval } from '../../src/api/admin'
 import { listDealers } from '../../src/api/dealers'
 import { getMyApplications, getMyApplicationsSummary } from '../../src/api/applications'
+
+vi.mock('../../src/api/staff', () => ({
+  getCurrentStaff: vi.fn(), listStaff: vi.fn(), inviteStaff: vi.fn(), updateStaff: vi.fn(), resetStaffPasskey: vi.fn(),
+}))
 
 vi.mock('../../src/api/auth', () => ({
   getCurrentUser: vi.fn(),
@@ -43,10 +49,10 @@ const DEALER = {
   email: 'manager@westsideauto.com',
   name: 'Andrew Miller',
   dealership_name: 'Westside Auto Group',
-  is_admin: false,
+  role: 'owner',
   must_change_password: false,
 }
-const ADMIN = { ...DEALER, dealer_id: 'DLR-000001', is_admin: true }
+const STAFF = { staff_id: 'STF-000001', email: 'ana@atoloans.com', name: 'Ana Staff' }
 
 const PENDING = { id: 7, name: 'Alpha CU', approval_status: 'pending', submitted_by: { dealer_id: 'DLR-000004', dealership_name: 'Westside Auto Group' }, submitted_at: '2026-10-01T00:00:00Z' }
 const APPROVED = { id: 8, name: 'Zeta CU', approval_status: 'approved', submitted_by: null, submitted_at: null }
@@ -61,6 +67,17 @@ function renderApp(path) {
   )
 }
 
+// The staff site (VITE_SITE=admin): AdminApp, signed in through /admin/me
+function renderStaffApp(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider loadUser={getCurrentStaff}>
+        <AdminApp />
+      </AuthProvider>
+    </MemoryRouter>
+  )
+}
+
 describe('admin area', () => {
   beforeEach(() => {
     vi.mocked(listLenders).mockResolvedValue([PENDING, APPROVED])
@@ -69,26 +86,31 @@ describe('admin area', () => {
     vi.mocked(getMyApplicationsSummary).mockResolvedValue({ total: 7, matched: 3, unmatched: 4, last_7_days: 2 })
   })
 
-  it('hides admin navigation from regular dealers', async () => {
+  it('Dealer Hub has no admin navigation or pages (staff have their own site)', async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(DEALER)
     renderApp('/dashboard')
     expect(await screen.findByText('Hello, Andrew')).toBeInTheDocument()
-    expect(screen.queryByText('Atoloan Admin')).not.toBeInTheDocument()
+    for (const name of [/Lender Approvals/, /All Applications/, /^Dealers$/, /^Customers$/, /^Staff$/]) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument()
+    }
     expect(listLenders).not.toHaveBeenCalled()
   })
 
-  it('redirects a regular dealer away from admin pages', async () => {
+  it('Dealer Hub sends the old admin paths to the dashboard', async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(DEALER)
     renderApp('/admin/lenders')
     expect(await screen.findByText('Hello, Andrew')).toBeInTheDocument()
+    expect(listLenders).not.toHaveBeenCalled()
   })
 
-  it('shows admins the admin section with a pending-lender count', async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(ADMIN)
-    renderApp('/dashboard')
-    expect(await screen.findByText('Atoloan Admin')).toBeInTheDocument()
+  it('the staff site shows the staff navigation with a pending-lender count', async () => {
+    vi.mocked(getCurrentStaff).mockResolvedValue(STAFF)
+    renderStaffApp('/lenders')
     expect(await screen.findByLabelText('1 pending')).toBeInTheDocument()
-    expect(await screen.findByText(/1 lender awaiting approval/)).toBeInTheDocument()
+    for (const name of [/Lender Approvals/, /All Applications/, /Dealers/, /Customers/, /Staff/]) {
+      expect(screen.getByRole('link', { name })).toBeInTheDocument()
+    }
+    expect(screen.getByText('Atoloan staff')).toBeInTheDocument()
   })
 
   it('dashboard stats come from the server-side summary', async () => {
@@ -99,10 +121,10 @@ describe('admin area', () => {
 
   it('lists pending lenders first and approves from the review dialog', async () => {
     const user = userEvent.setup()
-    vi.mocked(getCurrentUser).mockResolvedValue(ADMIN)
+    vi.mocked(getCurrentStaff).mockResolvedValue(STAFF)
     vi.mocked(getLender).mockResolvedValue({ ...PENDING, rate_sheet: { credit_union_info: { name: 'Alpha CU' }, loan_programs: [] } })
     vi.mocked(setLenderApproval).mockResolvedValue({ ...PENDING, approval_status: 'approved' })
-    renderApp('/admin/lenders')
+    renderStaffApp('/lenders')
 
     // Default filter is the work queue: only the pending lender
     const table = await screen.findByRole('table')
@@ -120,9 +142,9 @@ describe('admin area', () => {
 
   it('requires an explicit confirmation before rejecting', async () => {
     const user = userEvent.setup()
-    vi.mocked(getCurrentUser).mockResolvedValue(ADMIN)
+    vi.mocked(getCurrentStaff).mockResolvedValue(STAFF)
     vi.mocked(getLender).mockResolvedValue({ ...PENDING, rate_sheet: {} })
-    renderApp('/admin/lenders')
+    renderStaffApp('/lenders')
 
     await user.click(await screen.findByRole('button', { name: 'Review Alpha CU' }))
     const dialog = await screen.findByRole('dialog')
@@ -132,11 +154,11 @@ describe('admin area', () => {
   })
 
   it('searches customers on submit, not per keystroke', async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(ADMIN)
+    vi.mocked(getCurrentStaff).mockResolvedValue(STAFF)
     vi.mocked(listAllApplications).mockResolvedValue({ applications: [], total: 0 })
     vi.mocked(getAllApplicationsSummary).mockResolvedValue({ total: 0, matched: 0, unmatched: 0, last_7_days: 0 })
     const user = userEvent.setup()
-    renderApp('/admin/applications')
+    renderStaffApp('/applications')
 
     const box = await screen.findByLabelText('Customer')
     await user.type(box, 'jane@example.com')

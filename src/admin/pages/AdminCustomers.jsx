@@ -6,7 +6,7 @@ import { customerName, formatDate, friendlyError } from '../../utils/format'
 import CustomerDetailModal from './CustomerDetailModal'
 import CustomerEditModal from './CustomerEditModal'
 import CustomerStatusBadge from './CustomerStatusBadge'
-import '../Dealers.css'
+import '../../pages/Dealers.css'
 import './Admin.css'
 
 const PAGE_SIZE = 25
