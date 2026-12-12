@@ -46,7 +46,8 @@ function Login() {
               Sign In to Dashboard
             </button>
 
-            <p className="login-help">Forgot your password? Ask your Atoloan administrator to reset it.</p>
+            {/* The reset (an emailed code) is on the sign-in page at auth.<domain>, not here */}
+            <p className="login-help">Forgot your password? Use &lsquo;Forgot password?&rsquo; on the sign-in page.</p>
           </div>
         </section>
       </div>

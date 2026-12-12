@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { createDealer, listDealers, resetDealerPassword, updateDealer } from '../api/dealers'
+import { createDealer, listDealers, resetDealerPassword, resetOwnerPasskeys, updateDealer } from '../api/dealers'
 import ConfirmModal from '../components/ConfirmModal'
+import PasskeyStatus from '../components/PasskeyStatus'
 import Modal from '../components/Modal'
 import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/useAuth'
@@ -141,7 +142,7 @@ function TemporaryPasswordModal({ title, dealer, password, onClose }) {
   )
 }
 
-function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPassword }) {
+function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPassword, onResetPasskeys }) {
   const label = dealer.dealership_name
   return (
     <tr className="dealers-row">
@@ -161,6 +162,10 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
             {dealer.user_count} {dealer.user_count === 1 ? 'user' : 'users'}
           </p>
         )}
+        <div className="dealers-owner-passkey">
+          <span className="applications-subtext">Owner&apos;s passkey: </span>
+          <PasskeyStatus passkeys={dealer.owner_passkeys} deadline={dealer.owner_passkey_deadline} />
+        </div>
       </td>
       <td>
         <div className="dealers-badges">
@@ -193,6 +198,17 @@ function DealerRow({ dealer, isSelf, onEdit, onDeactivate, onActivate, onResetPa
           >
             <Icon name="key" />
           </button>
+          {dealer.owner_passkeys > 0 && (
+            <button
+              type="button"
+              className="dealers-icon-btn"
+              title="Reset owner's passkey"
+              aria-label={`Reset owner's passkey for ${label}`}
+              onClick={() => onResetPasskeys(dealer)}
+            >
+              <Icon name="shield-check" />
+            </button>
+          )}
           {dealer.is_active ? (
             <button
               type="button"
@@ -340,6 +356,7 @@ function Dealers() {
                     onDeactivate={(d) => setModal({ type: 'deactivate', dealer: d })}
                     onActivate={(d) => setModal({ type: 'reactivate', dealer: d })}
                     onResetPassword={(d) => setModal({ type: 'reset', dealer: d })}
+                    onResetPasskeys={(d) => setModal({ type: 'reset-passkeys', dealer: d })}
                   />
                 ))}
               </tbody>
@@ -415,6 +432,24 @@ function Dealers() {
         >
           Generate a new one-time password for <strong>{modal.dealer.dealership_name}</strong>? Their current password
           and every open session stop working immediately.
+        </ConfirmModal>
+      )}
+      {modal?.type === 'reset-passkeys' && (
+        <ConfirmModal
+          title="Reset Owner's Passkey"
+          confirmLabel="Reset Passkey"
+          busyLabel="Resetting…"
+          tone="primary"
+          onClose={close}
+          onConfirm={async () => {
+            await resetOwnerPasskeys(modal.dealer.dealer_id)
+            upsertDealer({ ...modal.dealer, owner_passkeys: 0, owner_passkey_deadline: null })
+            close()
+          }}
+        >
+          Remove the passkeys of <strong>{modal.dealer.name || modal.dealer.email}</strong>, owner of{' '}
+          <strong>{modal.dealer.dealership_name}</strong>? They&apos;re signed out everywhere, and at their next sign-in
+          they confirm a code we email them, then set up a new passkey.
         </ConfirmModal>
       )}
       {modal?.type === 'password' && (

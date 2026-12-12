@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { createUser, listUsers, resetUserPassword, updateUser } from '../api/users'
+import { createUser, listUsers, resetUserPasskeys, resetUserPassword, updateUser } from '../api/users'
 import ConfirmModal from '../components/ConfirmModal'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
+import PasskeyStatus from '../components/PasskeyStatus'
 import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/useAuth'
 import { formatDate, friendlyError } from '../utils/format'
@@ -120,7 +121,7 @@ function TemporaryPasswordModal({ title, user, password, onClose }) {
   )
 }
 
-function UserRow({ member, isSelf, busy, onRoleChange, onDeactivate, onActivate, onResetPassword }) {
+function UserRow({ member, isSelf, busy, onRoleChange, onDeactivate, onActivate, onResetPassword, onResetPasskeys }) {
   const label = member.name || member.email
   return (
     <tr className="dealers-row">
@@ -155,6 +156,9 @@ function UserRow({ member, isSelf, busy, onRoleChange, onDeactivate, onActivate,
         <StatusBadge status={member.active ? 'Active' : 'Inactive'} />
       </td>
       <td>
+        <PasskeyStatus passkeys={member.passkeys} deadline={member.passkey_deadline} />
+      </td>
+      <td>
         {member.last_login_at ? (
           formatDate(member.last_login_at)
         ) : (
@@ -175,6 +179,18 @@ function UserRow({ member, isSelf, busy, onRoleChange, onDeactivate, onActivate,
           >
             <Icon name="key" />
           </button>
+          {/* Not for yourself (another owner must), nor when there's nothing to reset */}
+          {!isSelf && member.passkeys > 0 && (
+            <button
+              type="button"
+              className="dealers-icon-btn"
+              title="Reset passkey"
+              aria-label={`Reset passkey for ${label}`}
+              onClick={() => onResetPasskeys(member)}
+            >
+              <Icon name="shield-check" />
+            </button>
+          )}
           {member.active ? (
             <button
               type="button"
@@ -286,6 +302,7 @@ function Users() {
                   <th scope="col">User</th>
                   <th scope="col">Role</th>
                   <th scope="col">Access</th>
+                  <th scope="col">Passkey</th>
                   <th scope="col">Last Login</th>
                   <th scope="col">
                     <span className="visually-hidden">Actions</span>
@@ -303,6 +320,7 @@ function Users() {
                     onDeactivate={(m) => setModal({ type: 'deactivate', member: m })}
                     onActivate={(m) => setModal({ type: 'reactivate', member: m })}
                     onResetPassword={(m) => setModal({ type: 'reset', member: m })}
+                    onResetPasskeys={(m) => setModal({ type: 'reset-passkeys', member: m })}
                   />
                 ))}
               </tbody>
@@ -369,6 +387,24 @@ function Users() {
         >
           Generate a new one-time password for <strong>{modal.member.name || modal.member.email}</strong>? Their
           current password and every open session stop working.
+        </ConfirmModal>
+      )}
+      {modal?.type === 'reset-passkeys' && (
+        <ConfirmModal
+          title="Reset Passkey"
+          confirmLabel="Reset Passkey"
+          busyLabel="Resetting…"
+          tone="primary"
+          onClose={close}
+          onConfirm={async () => {
+            await resetUserPasskeys(modal.member.user_id)
+            upsert({ ...modal.member, passkeys: 0, passkey_deadline: null })
+            close()
+          }}
+        >
+          Remove <strong>{modal.member.name || modal.member.email}</strong>&apos;s passkeys? They&apos;re signed out
+          everywhere, and at their next sign-in they confirm a code we email them, then set up a new passkey. Use this
+          when they&apos;ve lost their phone or computer.
         </ConfirmModal>
       )}
       {modal?.type === 'password' && (

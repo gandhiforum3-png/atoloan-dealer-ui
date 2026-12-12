@@ -26,3 +26,9 @@ export function updateUser(userId, changes) {
 export function resetUserPassword(userId) {
   return apiFetch(`/dealership/users/${encodeURIComponent(userId)}/reset-password`, { method: 'POST' })
 }
+
+// Deletes the user's passkeys and ends their sessions; they set one up again at their next
+// sign-in. 409 for yourself, 503 when it couldn't be done right now.
+export function resetUserPasskeys(userId) {
+  return apiFetch(`/dealership/users/${encodeURIComponent(userId)}/reset-passkeys`, { method: 'POST' })
+}

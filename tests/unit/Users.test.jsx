@@ -26,6 +26,7 @@ vi.mock('../../src/api/users', () => ({
   createUser: vi.fn(),
   updateUser: vi.fn(),
   resetUserPassword: vi.fn(),
+  resetUserPasskeys: vi.fn(),
 }))
 
 const BASE = {
