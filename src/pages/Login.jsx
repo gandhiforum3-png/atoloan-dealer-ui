@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import BrandMark from '../components/BrandMark'
 import { useAuth } from '../context/useAuth'
-import { clearSignInStarted, signInRecentlyStarted, startSignIn } from '../api/gateway'
+import { SIGNED_OUT, clearSignInStarted, signInRecentlyStarted, startSignIn } from '../api/gateway'
 import './Login.css'
 
 // /login goes straight to the sign-in form at auth.<domain> (the password never comes to
@@ -10,8 +10,10 @@ import './Login.css'
 function Login() {
   const navigate = useNavigate()
   const { status } = useAuth()
-  // Decided once, on arrival: was a sign-in just started from here?
-  const [stayed] = useState(signInRecentlyStarted)
+  const [params] = useSearchParams()
+  // Decided once, on arrival: just signed out, or a sign-in just started from here?
+  const [signedOut] = useState(() => params.has(SIGNED_OUT))
+  const [stayed] = useState(() => signedOut || signInRecentlyStarted())
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -42,7 +44,9 @@ function Login() {
             <h2>Welcome Back</h2>
             {stayed && status === 'anonymous' ? (
               <>
-                <p className="login-form-subtitle">You&apos;re not signed in yet.</p>
+                <p className="login-form-subtitle" role="status">
+                  {signedOut ? 'You\u2019re signed out.' : 'You\u2019re not signed in yet.'}
+                </p>
                 <button type="button" className="btn btn-primary btn-block" onClick={() => startSignIn('/dashboard')}>
                   Sign In to Dashboard
                 </button>

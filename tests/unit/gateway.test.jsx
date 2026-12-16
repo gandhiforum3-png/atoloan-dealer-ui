@@ -59,7 +59,7 @@ afterEach(() => {
 describe('dealer sign-in through the gateway', () => {
   it('builds sign-in and sign-out URLs on the API host that come back to this site', () => {
     expect(gatewaySignInUrl()).toBe(`${API}/oauth2/start?rd=${encodeURIComponent(`${here()}/dashboard`)}`)
-    expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login`)}`)
+    expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login?signed_out=1`)}`)
   })
 
   it('signed out, /login goes straight to the sign-in form, never a password form here', async () => {
@@ -88,6 +88,17 @@ describe('dealer sign-in through the gateway', () => {
     window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 3 * 60 * 1000))
     renderApp('/login')
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(gatewaySignInUrl()))
+  })
+
+  it('just signed out: says so and waits for a click, never signing straight back in', async () => {
+    stubApi(null)
+    const user = userEvent.setup()
+    renderApp('/login?signed_out=1')
+
+    expect(await screen.findByText('You\u2019re signed out.')).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Sign In to Dashboard' }))
+    expect(assign).toHaveBeenCalledWith(gatewaySignInUrl())
   })
 
   it('a signed-in dealer goes straight to the dashboard', async () => {

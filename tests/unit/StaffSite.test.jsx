@@ -96,6 +96,14 @@ describe('signing in', () => {
     expect(assign).toHaveBeenCalledWith(LENDERS_SIGN_IN)
   })
 
+  it('just signed out: says so and waits for a click', async () => {
+    vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
+    renderStaffApp('/login?signed_out=1')
+    expect(await screen.findByText('You\u2019re signed out.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+  })
+
   it('an old attempt does not hold the page back', async () => {
     vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
     window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 3 * 60 * 1000))
