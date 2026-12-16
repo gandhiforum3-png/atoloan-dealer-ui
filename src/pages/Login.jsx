@@ -1,19 +1,41 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BrandMark from '../components/BrandMark'
 import { useAuth } from '../context/useAuth'
 import { browser, gatewaySignInUrl } from '../api/gateway'
 import './Login.css'
 
+// /login goes straight to the sign-in form at auth.<domain> (the password never comes
+// to this site). Once only: back here signed out within RETRY_MS of that (Back from the
+// sign-in form, or a session cookie that didn't stick) and this page stays, with a
+// button, instead of bouncing again or looping.
+const STARTED_KEY = 'atoloans.signInStarted'
+export const RETRY_MS = 2 * 60 * 1000
+
+function recentlyStarted() {
+  const at = Number(window.sessionStorage.getItem(STARTED_KEY) || 0)
+  return at > 0 && Date.now() - at < RETRY_MS
+}
+
+function startSignIn() {
+  window.sessionStorage.setItem(STARTED_KEY, String(Date.now()))
+  browser.assign(gatewaySignInUrl())
+}
+
 function Login() {
   const navigate = useNavigate()
   const { status } = useAuth()
+  // Decided once, on arrival: was a sign-in just started from here?
+  const [stayed] = useState(recentlyStarted)
 
   useEffect(() => {
     if (status === 'authenticated') {
+      window.sessionStorage.removeItem(STARTED_KEY)
       navigate('/dashboard', { replace: true })
+    } else if (status === 'anonymous' && !stayed) {
+      startSignIn()
     }
-  }, [status, navigate])
+  }, [status, navigate, stayed])
 
   return (
     <div className="login-page">
@@ -33,21 +55,18 @@ function Login() {
         <section className="login-form-section">
           <div className="login-form-wrap">
             <h2>Welcome Back</h2>
-            <p className="login-form-subtitle">Enter your dealership credentials to access your hub</p>
-
-            {/* A button, never an automatic redirect: if the session cookie ever failed to
-                stick, an automatic one would loop between here and the sign-in pages */}
-            <button
-              type="button"
-              className="btn btn-primary btn-block"
-              disabled={status === 'loading'}
-              onClick={() => browser.assign(gatewaySignInUrl())}
-            >
-              Sign In to Dashboard
-            </button>
-
-            {/* The reset (an emailed code) is on the sign-in page at auth.<domain>, not here */}
-            <p className="login-help">Forgot your password? Use &lsquo;Forgot password?&rsquo; on the sign-in page.</p>
+            {stayed && status === 'anonymous' ? (
+              <>
+                <p className="login-form-subtitle">You&apos;re not signed in yet.</p>
+                <button type="button" className="btn btn-primary btn-block" onClick={startSignIn}>
+                  Sign In to Dashboard
+                </button>
+                {/* The reset (an emailed link) is on the sign-in page at auth.<domain>, not here */}
+                <p className="login-help">Forgot your password? Use &lsquo;Forgot password?&rsquo; on the sign-in page.</p>
+              </>
+            ) : (
+              <p className="login-form-subtitle" role="status">Taking you to sign in…</p>
+            )}
           </div>
         </section>
       </div>
