@@ -67,27 +67,57 @@ describe('signing in', () => {
     vi.stubEnv('VITE_API_URL', 'https://admin-api.example.com')
     assign = vi.spyOn(browser, 'assign').mockImplementation(() => {})
   })
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => {
+    window.sessionStorage.clear()
+    vi.unstubAllEnvs()
+  })
 
-  it('signed out: the sign-in page, with one button to the gateway (never an automatic redirect)', async () => {
+  const LENDERS_SIGN_IN = `https://admin-api.example.com/oauth2/start?rd=${encodeURIComponent(`${window.location.origin}/lenders`)}`
+
+  it('signed out: straight to the sign-in form, once, never a password form here', async () => {
     vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
-    const user = userEvent.setup()
     renderStaffApp('/staff')
 
-    const button = await screen.findByRole('button', { name: 'Sign in' })
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(LENDERS_SIGN_IN))
+    expect(assign).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('heading', { name: 'Atoloan Staff' })).toBeInTheDocument()
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument()
+  })
+
+  it('back signed out right after that: stays, with a button, instead of bouncing or looping', async () => {
+    vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 5000))
+    const user = userEvent.setup()
+    renderStaffApp('/login')
+
+    const button = await screen.findByRole('button', { name: 'Sign in' })
     expect(assign).not.toHaveBeenCalled()
     await user.click(button)
-    expect(assign).toHaveBeenCalledWith(
-      `https://admin-api.example.com/oauth2/start?rd=${encodeURIComponent(`${window.location.origin}/lenders`)}`
-    )
+    expect(assign).toHaveBeenCalledWith(LENDERS_SIGN_IN)
+  })
+
+  it('just signed out: says so and waits for a click', async () => {
+    vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
+    renderStaffApp('/login?signed_out=1')
+    expect(await screen.findByText('You\u2019re signed out.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('an old attempt does not hold the page back', async () => {
+    vi.mocked(getCurrentStaff).mockRejectedValue(new ApiError('Not authenticated', 401))
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now() - 3 * 60 * 1000))
+    renderStaffApp('/login')
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(LENDERS_SIGN_IN))
   })
 
   it('signed in: the staff site, with the staff member in the header', async () => {
     vi.mocked(getCurrentStaff).mockResolvedValue(ME)
     vi.mocked(listStaff).mockResolvedValue(STAFF)
+    window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now()))
     renderStaffApp('/login')
     expect(await screen.findByText('Ana Staff')).toBeInTheDocument()
+    expect(window.sessionStorage.getItem('atoloans.signInStarted')).toBeNull()
     expect(screen.getByText('Atoloan staff')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
   })

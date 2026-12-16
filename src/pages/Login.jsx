@@ -1,39 +1,26 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import BrandMark from '../components/BrandMark'
 import { useAuth } from '../context/useAuth'
-import { browser, gatewaySignInUrl } from '../api/gateway'
+import { SIGNED_OUT, clearSignInStarted, signInRecentlyStarted, startSignIn } from '../api/gateway'
 import './Login.css'
 
-// /login goes straight to the sign-in form at auth.<domain> (the password never comes
-// to this site). Once only: back here signed out within RETRY_MS of that (Back from the
-// sign-in form, or a session cookie that didn't stick) and this page stays, with a
-// button, instead of bouncing again or looping.
-const STARTED_KEY = 'atoloans.signInStarted'
-export const RETRY_MS = 2 * 60 * 1000
-
-function recentlyStarted() {
-  const at = Number(window.sessionStorage.getItem(STARTED_KEY) || 0)
-  return at > 0 && Date.now() - at < RETRY_MS
-}
-
-function startSignIn() {
-  window.sessionStorage.setItem(STARTED_KEY, String(Date.now()))
-  browser.assign(gatewaySignInUrl())
-}
-
+// /login goes straight to the sign-in form at auth.<domain> (the password never comes to
+// this site), once: see signInRecentlyStarted.
 function Login() {
   const navigate = useNavigate()
   const { status } = useAuth()
-  // Decided once, on arrival: was a sign-in just started from here?
-  const [stayed] = useState(recentlyStarted)
+  const [params] = useSearchParams()
+  // Decided once, on arrival: just signed out, or a sign-in just started from here?
+  const [signedOut] = useState(() => params.has(SIGNED_OUT))
+  const [stayed] = useState(() => signedOut || signInRecentlyStarted())
 
   useEffect(() => {
     if (status === 'authenticated') {
-      window.sessionStorage.removeItem(STARTED_KEY)
+      clearSignInStarted()
       navigate('/dashboard', { replace: true })
     } else if (status === 'anonymous' && !stayed) {
-      startSignIn()
+      startSignIn('/dashboard')
     }
   }, [status, navigate, stayed])
 
@@ -57,8 +44,10 @@ function Login() {
             <h2>Welcome Back</h2>
             {stayed && status === 'anonymous' ? (
               <>
-                <p className="login-form-subtitle">You&apos;re not signed in yet.</p>
-                <button type="button" className="btn btn-primary btn-block" onClick={startSignIn}>
+                <p className="login-form-subtitle" role="status">
+                  {signedOut ? 'You\u2019re signed out.' : 'You\u2019re not signed in yet.'}
+                </p>
+                <button type="button" className="btn btn-primary btn-block" onClick={() => startSignIn('/dashboard')}>
                   Sign In to Dashboard
                 </button>
                 {/* The reset (an emailed link) is on the sign-in page at auth.<domain>, not here */}

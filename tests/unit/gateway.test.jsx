@@ -59,7 +59,7 @@ afterEach(() => {
 describe('dealer sign-in through the gateway', () => {
   it('builds sign-in and sign-out URLs on the API host that come back to this site', () => {
     expect(gatewaySignInUrl()).toBe(`${API}/oauth2/start?rd=${encodeURIComponent(`${here()}/dashboard`)}`)
-    expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login`)}`)
+    expect(gatewaySignOutUrl()).toBe(`${API}/oauth2/sign_out?rd=${encodeURIComponent(`${here()}/login?signed_out=1`)}`)
   })
 
   it('signed out, /login goes straight to the sign-in form, never a password form here', async () => {
@@ -90,6 +90,17 @@ describe('dealer sign-in through the gateway', () => {
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(gatewaySignInUrl()))
   })
 
+  it('just signed out: says so and waits for a click, never signing straight back in', async () => {
+    stubApi(null)
+    const user = userEvent.setup()
+    renderApp('/login?signed_out=1')
+
+    expect(await screen.findByText('You\u2019re signed out.')).toBeInTheDocument()
+    expect(assign).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Sign In to Dashboard' }))
+    expect(assign).toHaveBeenCalledWith(gatewaySignInUrl())
+  })
+
   it('a signed-in dealer goes straight to the dashboard', async () => {
     stubApi(MOCK_USER)
     window.sessionStorage.setItem('atoloans.signInStarted', String(Date.now()))
@@ -107,6 +118,9 @@ describe('dealer sign-in through the gateway', () => {
     await user.click(await screen.findByRole('button', { name: /sign out|log out/i }))
     expect(assign).toHaveBeenCalledWith(gatewaySignOutUrl())
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(false)
+    // and nothing follows it: a sign-in started now would replace the sign-out navigation
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(assign).toHaveBeenCalledTimes(1)
   })
 
   it('a 401 during the session signs the dealer out', async () => {
