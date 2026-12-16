@@ -118,6 +118,9 @@ describe('dealer sign-in through the gateway', () => {
     await user.click(await screen.findByRole('button', { name: /sign out|log out/i }))
     expect(assign).toHaveBeenCalledWith(gatewaySignOutUrl())
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/logout'))).toBe(false)
+    // and nothing follows it: a sign-in started now would replace the sign-out navigation
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(assign).toHaveBeenCalledTimes(1)
   })
 
   it('a 401 during the session signs the dealer out', async () => {

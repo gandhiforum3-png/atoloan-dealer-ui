@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import Header from '../components/Header'
 import { useAuth } from '../context/useAuth'
@@ -6,12 +6,9 @@ import './DashboardLayout.css'
 
 function DashboardLayout() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
-  }
+  // The browser leaves for the gateway's sign-out (see AuthContext): no navigating here
+  const handleLogout = () => logout()
 
   return (
     <div className="dashboard-layout">

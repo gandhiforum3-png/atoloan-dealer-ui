@@ -42,11 +42,10 @@ export function AuthProvider({ children, loadUser = getCurrentUser }) {
     return data
   }, [])
 
-  const logout = useCallback(async () => {
-    await logoutRequest()
-    setUser(null)
-    setStatus('anonymous')
-  }, [])
+  // The browser is leaving for the gateway's sign-out, which comes back to /login. Nothing
+  // changes here meanwhile: going "anonymous" would route to /login, whose sign-in would
+  // replace the sign-out navigation and sign this browser straight back in.
+  const logout = useCallback(() => logoutRequest(), [])
 
   return <AuthContext.Provider value={{ user, status, changePassword, logout }}>{children}</AuthContext.Provider>
 }
