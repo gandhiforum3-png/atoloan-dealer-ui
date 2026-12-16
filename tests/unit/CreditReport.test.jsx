@@ -216,3 +216,33 @@ describe('credit bureau in results', () => {
     expect(screen.getByText('Equifax')).toBeInTheDocument()
   })
 })
+
+describe('no lender match: says why', () => {
+  async function pull(user, { price = '', down = '' } = {}) {
+    vi.mocked(submitSoftPull).mockResolvedValue({ prequal: { score: 661 }, matched_banks: [] })
+    renderAt('/soft-pull')
+    await screen.findByLabelText('First Name')
+    if (price) await user.type(screen.getByLabelText(/Vehicle Price/), price)
+    if (down) await user.type(screen.getByLabelText(/Down Payment/), down)
+    await runSoftPull(user)
+  }
+
+  it('asks for the vehicle price only when none was given', async () => {
+    const user = userEvent.setup()
+    await pull(user)
+    expect(await screen.findByText(/Add the vehicle price to match lenders/)).toBeInTheDocument()
+  })
+
+  it('with a price, says no lender in the network matches, not that the price is missing', async () => {
+    const user = userEvent.setup()
+    await pull(user, { price: '45000', down: '3400' })
+    const note = await screen.findByText(/No lender in your network matches this applicant/)
+    expect(note).not.toHaveTextContent(/vehicle price/i)
+  })
+
+  it('a down payment covering the price leaves no loan to match', async () => {
+    const user = userEvent.setup()
+    await pull(user, { price: '20000', down: '20000' })
+    expect(await screen.findByText(/The down payment covers the vehicle price/)).toBeInTheDocument()
+  })
+})

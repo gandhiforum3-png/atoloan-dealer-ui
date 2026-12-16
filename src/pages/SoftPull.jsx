@@ -86,6 +86,8 @@ function SoftPull() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [reportOpen, setReportOpen] = useState(false)
+  // What the last pull was sent with, to say why no lender matched
+  const [sent, setSent] = useState(null)
 
   // ZIP first: a full ZIP looks up city and state (only the newest lookup applies).
   // `fromZip` remembers what the lookup filled in, to label those fields.
@@ -145,6 +147,7 @@ function SoftPull() {
 
     try {
       const data = await submitSoftPull(buildPayload(form, consent))
+      setSent({ price: Number(form.vehiclePrice) || 0, down: Number(form.downPayment) || 0 })
       setResult(data)
       setStatus('done')
     } catch (err) {
@@ -156,6 +159,12 @@ function SoftPull() {
   const prequal = result?.prequal
   const matchedBanks = result?.matched_banks ?? []
   const hasReport = Boolean(result?.credit_report || result?.application_id)
+  const noMatchReason = !sent?.price
+    ? 'Add the vehicle price to match lenders: the loan amount they match on is the price less the down payment.'
+    : sent.down >= sent.price
+      ? 'The down payment covers the vehicle price, so there is no loan amount to match lenders on.'
+      : 'No lender in your network matches this applicant’s credit score, loan amount and vehicle. ' +
+        'Lenders are added on the Bank Network page.'
 
   return (
     <div>
@@ -465,10 +474,7 @@ function SoftPull() {
               </div>
             ) : (
               prequal.score != null && (
-                <p className="soft-pull-result-note">
-                  No lender match yet — vehicle price is needed to calculate a loan amount for bank
-                  matching.
-                </p>
+                <p className="soft-pull-result-note">No lender match. {noMatchReason}</p>
               )
             )}
           </div>
