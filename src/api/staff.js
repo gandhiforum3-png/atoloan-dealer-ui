@@ -12,7 +12,7 @@ export function listStaff() {
   return apiFetch('/admin/staff')
 }
 
-// Creates the account and emails a single-use invite link (72 hours) to register a passkey
+// Creates the account and emails a single-use invite link (72 hours) to choose a password and create a passkey
 export function inviteStaff({ email, name }) {
   return apiFetch('/admin/staff', { method: 'POST', body: JSON.stringify({ email, name }) })
 }

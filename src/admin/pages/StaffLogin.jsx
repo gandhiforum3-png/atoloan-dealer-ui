@@ -27,7 +27,7 @@ function StaffLogin() {
         <section className="login-form-section">
           <div className="login-form-wrap">
             <h2>Sign in</h2>
-            <p className="login-form-subtitle">With the passkey you registered from your invite.</p>
+            <p className="login-form-subtitle">With your email and password, then your passkey.</p>
             {/* A button, never an automatic redirect: if the session cookie ever failed to
                 stick, an automatic one would loop between here and the sign-in pages */}
             <button
@@ -38,7 +38,7 @@ function StaffLogin() {
             >
               Sign in
             </button>
-            <p className="login-help">Lost your passkey? Ask another staff member to reset it.</p>
+            <p className="login-help">Forgot your password or lost your passkey? Ask another staff member to reset your sign-in.</p>
           </div>
         </section>
       </div>
