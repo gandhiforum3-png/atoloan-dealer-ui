@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { US_STATES } from '../data/usStates'
 import { VEHICLE_TYPES } from '../data/vehicleTypes'
+import { CREDIT_BUREAUS, DEFAULT_BUREAU, bureauLabel } from '../data/creditBureaus'
 import { submitSoftPull } from '../api/softPull'
 import { ApiError } from '../api/client'
 import { useAuth } from '../context/useAuth'
 import useZipLookup from '../hooks/useZipLookup'
 import './SoftPull.css'
 import Icon from '../components/Icon'
+import CreditReportModal from '../components/CreditReportModal'
 
 const EMPTY_FORM = {
   firstName: '',
@@ -20,6 +22,7 @@ const EMPTY_FORM = {
   vehicleType: '',
   vehiclePrice: '',
   downPayment: '',
+  bureau: DEFAULT_BUREAU,
 }
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -51,10 +54,28 @@ function buildPayload(form, consent) {
       zip: form.zip.trim(),
     },
     answers,
+    bureau: form.bureau,
     // The dealer's certification that the applicant consented (FCRA) — the
     // backend refuses the pull without it and records the time.
     consent,
   }
+}
+
+// The boxes above the lender list. 700Credit sends a tier only with its
+// Decisioning Levels feature, and a score range only instead of the exact
+// score — so anything it didn't send is left out, and the tier falls back to
+// the one our best lender match is priced at.
+function resultFacts(prequal, bestBank) {
+  const facts = [{ label: 'Credit Score', value: prequal.score ?? '—', note: bureauLabel(prequal.bureau) }]
+  if (prequal.tier) {
+    facts.push({ label: 'Tier', value: prequal.tier })
+  } else if (bestBank?.tier_name) {
+    facts.push({ label: 'Lender Tier', value: bestBank.tier_name, note: bestBank.bank_name })
+  }
+  if (prequal.score_range) {
+    facts.push({ label: 'Score Range', value: prequal.score_range })
+  }
+  return facts
 }
 
 function SoftPull() {
@@ -64,6 +85,7 @@ function SoftPull() {
   const [status, setStatus] = useState('idle') // idle | loading | done
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
+  const [reportOpen, setReportOpen] = useState(false)
 
   // ZIP first: a full ZIP looks up city and state (only the newest lookup applies).
   // `fromZip` remembers what the lookup filled in, to label those fields.
@@ -119,6 +141,7 @@ function SoftPull() {
     setStatus('loading')
     setError(null)
     setResult(null)
+    setReportOpen(false)
 
     try {
       const data = await submitSoftPull(buildPayload(form, consent))
@@ -132,6 +155,7 @@ function SoftPull() {
 
   const prequal = result?.prequal
   const matchedBanks = result?.matched_banks ?? []
+  const hasReport = Boolean(result?.credit_report || result?.application_id)
 
   return (
     <div>
@@ -341,6 +365,21 @@ function SoftPull() {
           </div>
         </div>
 
+        <div className="soft-pull-grid soft-pull-grid--3">
+          <div>
+            <label className="field-label" htmlFor="bureau">
+              Credit Bureau
+            </label>
+            <select id="bureau" className="field-input" value={form.bureau} onChange={updateField('bureau')}>
+              {CREDIT_BUREAUS.map((bureau) => (
+                <option key={bureau.value} value={bureau.value}>
+                  {bureau.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <h2 className="soft-pull-review-title">Review &amp; Continue</h2>
         <p className="soft-pull-consent-intro">
           Before we search for your best rate, please review and agree to the following:
@@ -356,7 +395,10 @@ function SoftPull() {
 
         <label className="checkbox-label soft-pull-consent">
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          I agree to the terms above and consent to a soft credit check
+          {/* Same authorization as the customer site (atoloan-ui), naming the dealership instead of Atoloans. */}
+          I authorize {user?.dealership_name || 'this dealership'} to obtain my credit report from a consumer
+          reporting agency through a soft inquiry, which does not affect my credit score, to check whether I
+          prequalify for an auto loan.
         </label>
 
         {error && (
@@ -377,24 +419,28 @@ function SoftPull() {
         {status === 'done' && prequal ? (
           <div>
             <div className="soft-pull-result-grid">
-              <div>
-                <p className="soft-pull-result-label">Credit Score</p>
-                <p className="soft-pull-result-value">{prequal.score ?? '—'}</p>
-              </div>
-              <div>
-                <p className="soft-pull-result-label">Tier</p>
-                <p className="soft-pull-result-value">{prequal.tier ?? '—'}</p>
-              </div>
-              <div>
-                <p className="soft-pull-result-label">Score Range</p>
-                <p className="soft-pull-result-value">{prequal.score_range ?? '—'}</p>
-              </div>
+              {resultFacts(prequal, result?.best_bank).map((fact) => (
+                <div key={fact.label}>
+                  <p className="soft-pull-result-label">{fact.label}</p>
+                  <p className="soft-pull-result-value">{fact.value}</p>
+                  {fact.note && <p className="soft-pull-result-subnote">{fact.note}</p>}
+                </div>
+              ))}
             </div>
 
             {prequal.score == null && (
               <p className="soft-pull-result-note">
                 {prequal.result_description || 'No credit file was found for this applicant.'}
               </p>
+            )}
+
+            {hasReport && (
+              <div className="soft-pull-report-row">
+                <button type="button" className="btn btn-secondary" onClick={() => setReportOpen(true)}>
+                  <Icon name="file" />
+                  View Credit Report
+                </button>
+              </div>
             )}
 
             {matchedBanks.length > 0 ? (
@@ -436,6 +482,15 @@ function SoftPull() {
           </div>
         )}
       </div>
+
+      {reportOpen && (
+        <CreditReportModal
+          applicationId={result?.application_id}
+          applicantName={`${form.firstName} ${form.lastName}`.trim()}
+          initialLink={result?.credit_report}
+          onClose={() => setReportOpen(false)}
+        />
+      )}
     </div>
   )
 }
