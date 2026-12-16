@@ -73,3 +73,17 @@ describe('soft pull address', () => {
     expect(screen.getByLabelText('City')).toHaveValue('Phoenix')
   })
 })
+
+describe('soft pull consent', () => {
+  beforeEach(() => {
+    vi.mocked(getCurrentUser).mockResolvedValue(DEALER)
+  })
+
+  it('authorizes the dealership, not Atoloans, to run the soft inquiry', async () => {
+    renderPage()
+    const box = await screen.findByRole('checkbox', {
+      name: /I authorize Westside Auto to obtain my credit report .* soft inquiry, which does not affect my credit score/,
+    })
+    expect(box).not.toBeChecked()
+  })
+})

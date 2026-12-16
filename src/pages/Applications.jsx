@@ -40,7 +40,7 @@ function Applications() {
           </div>
         ) : (
           <>
-            <ApplicationsTable applications={applications} />
+            <ApplicationsTable applications={applications} canViewReports />
             <LoadMore
               shown={applications.length}
               total={total}

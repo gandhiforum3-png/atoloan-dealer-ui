@@ -103,3 +103,9 @@
     min-width: 680px;
   }
 }
+
+.applications-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

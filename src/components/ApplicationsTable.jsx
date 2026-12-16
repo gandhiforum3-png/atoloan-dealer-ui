@@ -1,7 +1,9 @@
 import { Fragment, useState } from 'react'
 import { currencyFormatter, formatDateTime } from '../utils/format'
+import { bureauLabel } from '../data/creditBureaus'
 import '../pages/Applications.css'
 import Icon from './Icon'
+import CreditReportModal from './CreditReportModal'
 
 function Fact({ label, children }) {
   return (
@@ -25,8 +27,11 @@ function SourceCell({ application }) {
 }
 
 // Shared by the dealer's own Applications page and the admin all-dealers view.
-function ApplicationsTable({ applications, showDealer = false }) {
+// `canViewReports`: only the dealer's own page — the credit report link is
+// scoped to the signed-in dealer's applications.
+function ApplicationsTable({ applications, showDealer = false, canViewReports = false }) {
   const [expandedId, setExpandedId] = useState(null)
+  const [reportFor, setReportFor] = useState(null)
   const columns = showDealer ? 6 : 5
 
   return (
@@ -116,11 +121,20 @@ function ApplicationsTable({ applications, showDealer = false }) {
                             {application.down_payment ? currencyFormatter.format(application.down_payment) : null}
                           </Fact>
                           <Fact label="Prequal Result">{application.prequal_result_description}</Fact>
+                          <Fact label="Credit Bureau">{bureauLabel(application.prequal_bureau)}</Fact>
                           <Fact label="Program">
                             {[application.program_name, application.tier_name].filter(Boolean).join(' · ')}
                           </Fact>
                           <Fact label="Consent Recorded">{application.consent_at && formatDateTime(application.consent_at)}</Fact>
                         </div>
+                        {canViewReports && (
+                          <div className="applications-detail-actions">
+                            <button type="button" className="btn btn-secondary" onClick={() => setReportFor(application)}>
+                              <Icon name="file" />
+                              View Credit Report
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -130,6 +144,13 @@ function ApplicationsTable({ applications, showDealer = false }) {
           })}
         </tbody>
       </table>
+      {reportFor && (
+        <CreditReportModal
+          applicationId={reportFor.id}
+          applicantName={`${reportFor.first_name ?? ''} ${reportFor.last_name ?? ''}`.trim()}
+          onClose={() => setReportFor(null)}
+        />
+      )}
     </div>
   )
 }
